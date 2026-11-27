@@ -11,21 +11,21 @@ import { layers, placeGraph, G } from '../lib/graph-layout.mjs'
 import { graphToMap } from '../lib/graph-map.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
-const hoho = JSON.parse(fs.readFileSync(path.join(here, '../examples/hoho-playground.json'), 'utf8'))
-for (const n of hoho.nodes) delete n.drill // the example has its own drill links; these tests add their own
+const base = JSON.parse(fs.readFileSync(path.join(here, '../examples/codemap-self.json'), 'utf8'))
+for (const n of base.nodes) delete n.drill // the example has its own drill links; these tests add their own
 const icons = engineIconNames(fs.readFileSync(path.join(here, '../engine/js/01-core.js'), 'utf8'))
 const sample = path.join(here, 'fixtures/graph-sample')
 
 // fake files: /m/top.json → api(.json) → files.json, and api points back to top (돌아가기, 부모 아님)
 function fakeMaps() {
-  const top = structuredClone(hoho)
+  const top = structuredClone(base)
   top.id = 'top'
   top.nodes[0].drill = 'api'
-  const api = structuredClone(hoho)
+  const api = structuredClone(base)
   api.id = 'api'
   api.nodes[0].drill = 'sub/files.json'
   api.nodes[1].drill = 'top'
-  const files = structuredClone(hoho)
+  const files = structuredClone(base)
   files.id = 'files'
   return { '/m/top.json': top, '/m/api.json': api, '/m/sub/files.json': files }
 }
@@ -42,7 +42,7 @@ test('levels are collected along drill links, with parents for the path bar', ()
   assert.equal(r.count, 3)
   assert.equal(r.data.root, 'top')
   assert.deepEqual(Object.keys(r.data.levels).sort(), ['api', 'files', 'top'])
-  assert.deepEqual(r.data.parents.api, { parent: 'top', node: hoho.nodes[0].id })
+  assert.deepEqual(r.data.parents.api, { parent: 'top', node: base.nodes[0].id })
   assert.equal(r.data.parents.files.parent, 'api')
   assert.equal(r.data.parents.top, undefined) // pointing back up is not a parent
   assert.equal(r.data.levels.top.nodes[0].drill, 'api') // drill becomes the level id
@@ -50,9 +50,9 @@ test('levels are collected along drill links, with parents for the path bar', ()
 })
 
 test('a single map stays a plain map (old HTML shape)', () => {
-  const r = collectLevels('/m/files.json', icons, reader({ '/m/files.json': hoho }))
+  const r = collectLevels('/m/files.json', icons, reader({ '/m/files.json': base }))
   assert.equal(r.count, 1)
-  assert.equal(r.data.id, hoho.id)
+  assert.equal(r.data.id, base.id)
   assert.equal(r.data.levels, undefined)
 })
 

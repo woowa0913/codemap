@@ -1,6 +1,6 @@
 # 지도 데이터 모양과 좌표 규칙
 
-예시: `examples/hoho-playground.json`. 처음 쓸 때는 이 파일을 복사해 고치는 것이 가장 빠르다.
+예시: `examples/codemap-self.json`. 처음 쓸 때는 이 파일을 복사해 고치는 것이 가장 빠르다.
 
 ## 맨 위 칸
 

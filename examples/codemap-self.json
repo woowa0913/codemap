@@ -1,0 +1,816 @@
+{
+ "id": "codemap-self",
+ "kind": "structure",
+ "title": "코드지도의 코드지도",
+ "lede": "코드지도 폴더의 엔진이 스킬로 설치되고, Claude가 다른 프로젝트를 읽어 지도 데이터를 쓰고, HTML 한 장으로 빌드·검사된 뒤 브라우저에서 돌아가기까지. 칸을 누르면 아래에 설명이 나옵니다.",
+ "meta": [
+  "기준 <b>2026-11-28</b> · github.com/woowa0913/codemap",
+  "코드지도/ · 엔진 JS 18개 · 눌러서 들어가기 2곳"
+ ],
+ "badge": "예시: 이 저장소 자신",
+ "hint": "실선은 파일과 코드가 가는 길, 점선은 읽기·검사·저장처럼 정보만 오가는 길입니다. 선이 흐르는 쪽이 가는 방향입니다. 오른쪽 위 − + 와 막대로 크기를 바꾸고, 폰에서는 두 손가락으로 벌리거나 오므려도 됩니다.",
+ "storageKey": "codemap-self",
+ "fileName": "코드지도의_코드지도",
+ "start": "skill",
+ "view": {
+  "w": 1290,
+  "h": 1180
+ },
+ "icons": {
+  "ruler": "<path d=\"M3 17 17 3l4 4L7 21z\"/><path d=\"M7 13l2 2M10 10l2 2M13 7l2 2\"/>",
+  "check": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"3\"/><path d=\"M7 12.5l3.5 3.5L17 9\"/>",
+  "json": "<path d=\"M8 4H7a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h1M16 4h1a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-1\"/>",
+  "layout": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9h18M9 9v11\"/>",
+  "page": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M14 3v4h4M9 13h6M9 17h6\"/>",
+  "scan": "<path d=\"M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10\"/>",
+  "pen": "<path d=\"M4 20l4-1L19 8l-3-3L5 16z\"/><path d=\"M14 7l3 3\"/>",
+  "gear": "<circle cx=\"12\" cy=\"12\" r=\"3.5\"/><path d=\"M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1\"/>",
+  "download": "<path d=\"M12 4v11M7 10l5 5 5-5M5 20h14\"/>",
+  "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18\"/>",
+  "person": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>"
+ },
+ "lanes": [
+  {
+   "y": 0,
+   "h": 250,
+   "name": "코드지도 폴더",
+   "fill": "var(--lane-a)",
+   "ink": "var(--lane-a-ink)",
+   "tint": "var(--tint-violet)"
+  },
+  {
+   "y": 250,
+   "h": 240,
+   "name": "개발 컴퓨터",
+   "fill": "var(--lane-b)",
+   "ink": "var(--lane-b-ink)",
+   "tint": "var(--tint-blue)"
+  },
+  {
+   "y": 490,
+   "h": 210,
+   "name": "검사",
+   "fill": "var(--lane-c)",
+   "ink": "var(--lane-c-ink)",
+   "tint": "var(--tint-green)"
+  },
+  {
+   "y": 700,
+   "h": 250,
+   "name": "HTML 안",
+   "fill": "var(--lane-a)",
+   "ink": "var(--lane-a-ink)",
+   "tint": "var(--tint-violet)"
+  },
+  {
+   "y": 950,
+   "h": 230,
+   "name": "보는 쪽",
+   "fill": "var(--lane-b)",
+   "ink": "var(--lane-b-ink)",
+   "tint": "var(--tint-blue)"
+  }
+ ],
+ "groups": [
+  {
+   "id": "g-engine",
+   "x": 322,
+   "y": 62,
+   "w": 716,
+   "h": 182,
+   "step": 1,
+   "n": 1,
+   "label": "한 장에 넣는 엔진",
+   "pillX": 384,
+   "pillW": 176
+  },
+  {
+   "id": "g-page",
+   "x": 92,
+   "y": 730,
+   "w": 1188,
+   "h": 182,
+   "step": 6,
+   "n": 6,
+   "label": "파일 하나 안에서 도는 것",
+   "pillX": 154,
+   "pillW": 220
+  }
+ ],
+ "decisions": [],
+ "nodes": [
+  {
+   "id": "docs",
+   "x": 100,
+   "y": 100,
+   "h": 120,
+   "icon": "page",
+   "tint": "violet",
+   "lane": 0,
+   "title": "스킬 설명서",
+   "lines": [
+    "SKILL.md 순서·규칙",
+    "schema.md 좌표 규칙"
+   ],
+   "mono": "skill/",
+   "what": "Claude가 지도를 그릴 때 따르는 설명서입니다. 무엇을 읽고, 데이터를 어떻게 쓰고, 언제 완료라고 말해도 되는지 적혀 있습니다.",
+   "parts": [
+    "<code>skill/SKILL.md</code>: 그릴 것 정하기 → 읽기 → 데이터 쓰기 → 빌드·검사 → 넘기기",
+    "<code>skill/reference/schema.md</code>: 가로 줄·칸·선·꼬리표 좌표 규칙과 자주 나는 실수",
+    "<code>examples/codemap-self.json</code>: 모범 답안 (지금 보는 이 지도)"
+   ],
+   "notes": [
+    "한 장에 칸 20개 이하, 단계 6개 이하, 겹침 검사 통과 전에는 완료라고 하지 않는다는 규칙이 여기 있습니다."
+   ]
+  },
+  {
+   "id": "frame",
+   "x": 340,
+   "y": 100,
+   "h": 120,
+   "icon": "layout",
+   "tint": "violet",
+   "lane": 0,
+   "title": "화면 틀",
+   "lines": [
+    "template.html 뼈대",
+    "CSS 2개 · 파비콘"
+   ],
+   "mono": "engine/css/",
+   "what": "머리말, 보기 방식 탭, 도구 줄, 그림 자리, 설명 카드 자리가 들어 있는 빈 페이지입니다. 빌드할 때 이 틀의 빈칸에 데이터와 코드를 채웁니다.",
+   "parts": [
+    "<code>engine/template.html</code>: 빈칸 {{TITLE}} {{CSS}} {{DATA}} {{JS}} {{FAVICON}}",
+    "<code>01-base.css</code>: 색 변수, 다크 모드, 폰 화면",
+    "<code>02-paint-edit.css</code>: 색 고르기 창, 편집 막대",
+    "<code>engine/favicon.svg</code>: 접힌 지도 + &lt; &gt; 아이콘"
+   ],
+   "notes": [
+    "글꼴(Noto Sans KR, JetBrains Mono)은 인터넷에서 받습니다. 끊겨 있으면 컴퓨터 기본 글꼴로 보입니다."
+   ]
+  },
+  {
+   "id": "js",
+   "x": 580,
+   "y": 100,
+   "h": 120,
+   "icon": "build",
+   "tint": "violet",
+   "lane": 0,
+   "title": "엔진 JS 18개",
+   "lines": [
+    "그리기·설명·들어가기",
+    "표시 도구·편집·저장"
+   ],
+   "mono": "engine/js/01~18",
+   "what": "지도를 그리고 움직이게 하는 코드입니다. 빌드가 번호 순서대로 이어 붙여 한 덩어리로 만들기 때문에 파일끼리 import 없이 같은 이름을 같이 씁니다.",
+   "parts": [
+    "<code>01-core</code> 데이터·단계 고르기 · <code>02-draw</code> SVG 그리기 · <code>03-panels</code> 설명·보기 방식 · <code>04-zoom</code> 확대",
+    "<code>05~10-anno-*</code> 표시 도구",
+    "<code>11-export</code> PNG·PDF · <code>12~14-edit-*</code> 코드지도 편집 · <code>15-boot</code> 시작",
+    "<code>16-dock</code> 설명 위치 · <code>17-graph</code> 파일 알약 · <code>18-drill</code> 들어가기"
+   ],
+   "notes": [
+    "파란 동그라미를 누르면 엔진 안을 하는 일별로 그린 상세도로 들어갑니다.",
+    "파일마다 200줄 이하로 나눠 두었습니다.",
+    "외부 패키지가 하나도 없습니다."
+   ],
+   "drill": "codemap-engine"
+  },
+  {
+   "id": "rule",
+   "x": 820,
+   "y": 100,
+   "h": 120,
+   "icon": "ruler",
+   "tint": "violet",
+   "lane": 0,
+   "title": "겹침 검사 규칙",
+   "lines": [
+    "글자 넘침·꼬리표 겹침",
+    "선끼리 겹침까지"
+   ],
+   "mono": "checks/layout-check.js",
+   "what": "그려진 지도를 실제로 재서 겹친 곳을 찾는 코드입니다. 같은 코드가 두 군데에서 쓰입니다: 검사기(check.mjs)와, HTML 안의 코드지도 편집 막대(\"겹침 N곳\").",
+   "parts": [
+    "칸 안 글자끼리 겹침, 칸 밖으로 넘친 글자",
+    "꼬리표와 칸, 칸끼리 겹침",
+    "선이 꼬리표를 스침 (관통하거나 6px 이상 떨어져야 함)",
+    "서로 다른 선이 같은 줄 위를 4px 넘게 함께 지나감"
+   ],
+   "notes": [
+    "항상 100% 크기로 잽니다. 폰처럼 크게 줄인 화면에서는 작은 글자 높이가 부풀어 거짓 겹침이 나오기 때문입니다.",
+    "선이 칸을 가로지르는 것은 아직 못 잡습니다. 그래서 화면 사진을 눈으로 봅니다."
+   ]
+  },
+  {
+   "id": "tests",
+   "x": 1060,
+   "y": 100,
+   "h": 120,
+   "icon": "check",
+   "tint": "violet",
+   "lane": 0,
+   "title": "단위 테스트",
+   "lines": [
+    "데이터 검사·빌드",
+    "7개 모두 통과"
+   ],
+   "mono": "tests/build.test.mjs",
+   "what": "빌드 도우미 함수들이 제대로 도는지 확인하는 자동 테스트입니다. Node에 들어 있는 테스트 도구만 씁니다.",
+   "parts": [
+    "잘못된 지도 데이터를 한국어 문장으로 잡아내는지",
+    "&lt;/script&gt;가 들어간 글도 안전하게 넣는지",
+    "파비콘 data: 주소가 원래 SVG로 되돌아오는지",
+    "실행: <code>npm test</code>"
+   ],
+   "notes": [
+    "화면(브라우저) 쪽 코드는 단위 테스트가 없고, 검사기와 화면 사진으로 확인합니다."
+   ]
+  },
+  {
+   "id": "target",
+   "x": 100,
+   "y": 300,
+   "h": 120,
+   "icon": "folder",
+   "tint": "blue",
+   "lane": 1,
+   "title": "대상 프로젝트",
+   "lines": [
+    "그릴 폴더·저장소·사이트",
+    "읽기만, 고치지 않음"
+   ],
+   "mono": "README · src · 배포설정",
+   "what": "지도로 그리고 싶은 프로젝트입니다. 로컬 폴더, GitHub 주소(임시 폴더에 받아 읽고 지움), 웹사이트 주소(공개 화면만 최대 15장) 셋 중 하나입니다.",
+   "parts": [
+    "읽는 순서: README·설정 파일 → 진입 파일 → 배포 설정 → .env.example(이름만) → 데이터 저장 위치",
+    "사이트는 로그인하지 않고, 로그인 뒤 화면은 \"추정\"으로 그림"
+   ],
+   "notes": [
+    "대상 폴더 안에는 아무 파일도 만들지 않습니다. 실수로 커밋되지 않게.",
+    "실제 .env 값은 읽지도 그림에 넣지도 않습니다."
+   ]
+  },
+  {
+   "id": "skill",
+   "x": 340,
+   "y": 300,
+   "h": 120,
+   "icon": "speech",
+   "tint": "blue",
+   "lane": 1,
+   "title": "Claude + 스킬",
+   "lines": [
+    "SKILL.md대로 읽고",
+    "지도 데이터를 씀"
+   ],
+   "mono": "skills/code-map/",
+   "what": "\"코드지도 그려줘\"나 /code-map 으로 불리면, Claude가 설치된 스킬 폴더의 설명서를 읽고 그대로 따릅니다. 엔진·빌드·검사 도구도 이 폴더에 같이 들어 있습니다.",
+   "parts": [
+    "설치: 코드지도 폴더에서 <code>npm run pack-skill</code> (= <code>scripts/pack-skill.mjs</code>)",
+    "복사되는 것: SKILL.md, reference/, engine/, lib/, checks/, build.mjs, check.mjs, graph.mjs, 예시, LICENSE·NOTICE",
+    "설치 위치: <code>~/.claude/skills/code-map/</code>"
+   ],
+   "notes": [
+    "엔진을 고치면 pack-skill을 다시 돌려야 스킬에 반영됩니다.",
+    "pack-skill은 대상 폴더를 통째로 지우고 새로 만들어서, 이름이 code-map이 아닌 폴더는 거부합니다."
+   ]
+  },
+  {
+   "id": "json",
+   "x": 580,
+   "y": 300,
+   "h": 120,
+   "icon": "json",
+   "tint": "blue",
+   "lane": 1,
+   "title": "지도 데이터",
+   "lines": [
+    "줄·칸·선·단계 좌표",
+    "쉬운 한국어 설명"
+   ],
+   "mono": "~/code-maps/<id>.json",
+   "what": "지도 한 장의 모든 내용입니다. 가로 줄(장소), 칸, 선, 꼬리표, 단계 ①~⑥, 칸을 눌렀을 때 나오는 설명이 들어 있습니다.",
+   "parts": [
+    "<code>lanes</code> 가로 줄 · <code>nodes</code> 칸 · <code>edges</code> 선 · <code>steps</code> 단계",
+    "<code>groups</code> 점선 묶음 상자 · <code>decisions</code> 갈림 마름모 · <code>icons</code> 새 아이콘",
+    "<code>guess</code> → \"추정\", <code>pending</code> → \"준비 중\" 꼬리표"
+   ],
+   "notes": [
+    "기본 저장 위치는 <code>~/code-maps/&lt;id&gt;/</code>입니다. 이 지도도 그렇게 저장했습니다."
+   ]
+  },
+  {
+   "id": "build",
+   "x": 820,
+   "y": 300,
+   "h": 120,
+   "icon": "build",
+   "tint": "blue",
+   "lane": 1,
+   "title": "빌드",
+   "lines": [
+    "데이터를 먼저 검사",
+    "단계를 모아 한 장으로"
+   ],
+   "mono": "build.mjs · lib/",
+   "what": "지도 데이터를 검사하고, 틀린 곳이 없으면 화면 틀에 CSS·데이터·엔진 JS·겹침 검사 규칙·파비콘을 모두 끼워 넣어 HTML 파일 하나를 만듭니다.",
+   "parts": [
+    "<code>validateMap</code>: 없는 칸·아이콘·단계 번호 등을 한국어로 알려 줌",
+    "<code>collectLevels</code>: 칸의 <code>drill</code>을 따라가며 상세도·파일 그래프를 모두 모음",
+    "<code>readEngine</code>: js 18개를 번호 순서로 잇고 전체를 한 번 감쌈",
+    "<code>graph.mjs</code>: 코드에서 파일 그래프 지도를 자동으로 뽑음"
+   ],
+   "notes": [
+    "Node.js 20 이상만 있으면 됩니다. npm install이 필요 없습니다.",
+    "파란 동그라미를 누르면 도구 코드의 파일 그래프(자동)로 들어갑니다."
+   ],
+   "drill": "codemap-tools-files"
+  },
+  {
+   "id": "html",
+   "x": 1060,
+   "y": 300,
+   "h": 120,
+   "icon": "page",
+   "tint": "blue",
+   "lane": 1,
+   "title": "결과 HTML 한 장",
+   "lines": [
+    "더블클릭으로 열림",
+    "120KB 안팎, 설치 없음"
+   ],
+   "mono": "<id>.html",
+   "what": "완성된 지도입니다. 서버 없이 파일로 바로 열리고(file://), 그림·설명·표시 도구·편집·저장 기능이 모두 이 파일 안에 있습니다.",
+   "parts": [
+    "데이터, CSS, JS, 아이콘이 모두 안에 들어 있음",
+    "주소 끝에 <code>#layout-check</code>를 붙이면 스스로 겹침 검사 결과를 적음"
+   ],
+   "notes": [
+    "아티팩트 링크 없이 이 파일만 보내면 됩니다."
+   ]
+  },
+  {
+   "id": "check",
+   "x": 340,
+   "y": 540,
+   "h": 120,
+   "icon": "scan",
+   "tint": "orange",
+   "lane": 2,
+   "title": "검사기",
+   "lines": [
+    "데스크톱 1440 · 폰 390",
+    "끝 코드 0 · 1 · 2"
+   ],
+   "mono": "check.mjs",
+   "what": "컴퓨터에 깔린 크롬을 화면 없이 띄워 지도를 두 가지 너비로 열고, 겹친 곳 목록을 받아 옵니다. 고칠 곳이 있으면 Claude가 좌표를 고쳐 다시 빌드합니다.",
+   "parts": [
+    "<code>0</code> 통과 · <code>1</code> 고칠 곳 있음 · <code>2</code> 검사 못 함 (크롬 없음 등)",
+    "<code>--shots</code>: 넓은 화면·폰 화면 사진을 저장 → Claude가 직접 보고 확인",
+    "크롬 찾기: CHROME_PATH → 맥·윈도 기본 위치 → PATH"
+   ],
+   "notes": [
+    "검사할 때마다 임시 크롬 프로필을 만들고 끝나면 지웁니다.",
+    "윈도·리눅스에서는 아직 돌려 보지 않았습니다."
+   ]
+  },
+  {
+   "id": "chrome",
+   "x": 580,
+   "y": 540,
+   "h": 120,
+   "icon": "window",
+   "tint": "orange",
+   "lane": 2,
+   "title": "화면 없는 크롬",
+   "lines": [
+    "#layout-check로 열어",
+    "재고 사진 찍음"
+   ],
+   "mono": "--headless=new",
+   "what": "보이지 않는 크롬이 지도를 열면, 엔진(15-boot.js)이 글꼴이 다 읽힌 뒤 겹침 검사를 돌려 결과를 페이지에 적어 둡니다. 검사기는 그 글을 읽어 옵니다.",
+   "parts": [
+    "<code>--dump-dom</code>으로 결과 글 읽기",
+    "<code>--screenshot</code>으로 화면 사진"
+   ],
+   "notes": [
+    "Playwright 같은 추가 설치가 필요 없습니다."
+   ]
+  },
+  {
+   "id": "draw",
+   "x": 100,
+   "y": 768,
+   "h": 120,
+   "icon": "image",
+   "tint": "green",
+   "lane": 3,
+   "title": "그리기·확대",
+   "lines": [
+    "줄·칸·선을 SVG로",
+    "− + 막대 · 핀치"
+   ],
+   "mono": "02-draw · 04-zoom",
+   "what": "지도 데이터를 읽어 가로 줄, 묶음 상자, 마름모, 흐르는 선, 칸, 꼬리표를 그립니다. 편집할 때마다 처음부터 다시 그립니다.",
+   "parts": [
+    "<code>02-draw.js</code>: 그림 전체",
+    "<code>04-zoom.js</code>: 버튼·막대·폰 핀치·트랙패드 핀치",
+    "<code>01-core.js</code>: 기본 아이콘 15개"
+   ],
+   "notes": [
+    "가로로 넓은 그림이라 폰에서는 줄여서 보여 주고 핀치로 키웁니다."
+   ]
+  },
+  {
+   "id": "panels",
+   "x": 340,
+   "y": 768,
+   "h": 120,
+   "icon": "speech",
+   "tint": "green",
+   "lane": 3,
+   "title": "설명·보기 방식",
+   "lines": [
+    "칸 누르면 아래 설명",
+    "한 장·단계별·세로"
+   ],
+   "mono": "03-panels.js",
+   "what": "칸을 누르면 아래 카드에 무엇인지·안에 든 것·알아 둘 점이 나옵니다. 보기 방식은 세 가지입니다.",
+   "parts": [
+    "<b>한 장</b>: 전체를 한눈에",
+    "<b>단계별 넘기기</b>: ①~⑥을 하나씩 밝힘",
+    "<b>세로로 길게</b>: 모든 칸 설명을 줄줄이"
+   ],
+   "notes": [
+    "마지막에 고른 보기 방식은 브라우저가 기억합니다."
+   ]
+  },
+  {
+   "id": "anno",
+   "x": 580,
+   "y": 768,
+   "h": 120,
+   "icon": "pen",
+   "tint": "green",
+   "lane": 3,
+   "title": "표시 도구 11가지",
+   "lines": [
+    "번호·말풍선·화살표",
+    "흐리게·돋보기 등"
+   ],
+   "mono": "05~10-anno-*.js",
+   "what": "지도 위에 설명용 표시를 그리는 도구입니다. 표시는 지도 좌표에 붙어 있어서 확대해도 따라오고, 캡처에도 들어갑니다.",
+   "parts": [
+    "고르기, 번호, 말풍선, 글상자, 화살표, 도형, 형광펜, 흐리게, 지우개, 돋보기, 스포트라이트",
+    "하얀 손잡이로 옮기기·크기·둥글리기, 되돌리기, 단축키",
+    "채우기·선 색과 두께 고르기"
+   ],
+   "notes": [
+    "그린 표시는 이 브라우저에만 저장됩니다. 파일을 보내도 표시는 따라가지 않습니다."
+   ]
+  },
+  {
+   "id": "edit",
+   "x": 820,
+   "y": 768,
+   "h": 120,
+   "icon": "gear",
+   "tint": "green",
+   "lane": 3,
+   "title": "코드지도 편집",
+   "lines": [
+    "톱니바퀴로 켜고 끔",
+    "겹침 N곳 바로 표시"
+   ],
+   "mono": "12~14-edit-*.js",
+   "what": "지도 자체를 고치는 모드입니다. 칸과 묶음 상자를 끌어 옮기고 크기를 바꾸고, 글은 두 번 눌러 고칩니다. 이어진 선 끝은 칸을 따라옵니다.",
+   "parts": [
+    "되돌리기 60번까지, 원래대로",
+    "편집 막대에 겹침 검사 결과(\"겹침 N곳\")가 바로 보임",
+    "<b>JSON 저장</b>: 고친 지도 데이터를 파일로 받기"
+   ],
+   "notes": [
+    "받은 JSON을 build.mjs에 넣으면 고친 지도로 HTML을 다시 만들 수 있습니다.",
+    "고친 내용은 브라우저에도 기억됩니다."
+   ]
+  },
+  {
+   "id": "export",
+   "x": 1060,
+   "y": 768,
+   "h": 120,
+   "icon": "download",
+   "tint": "green",
+   "lane": 3,
+   "title": "내보내기",
+   "lines": [
+    "PNG + 클립보드 복사",
+    "PDF A4 가로 한 장"
+   ],
+   "mono": "11-export.js",
+   "what": "지도와 그린 표시를 그림으로 저장합니다. PNG는 파일로 받으면서 클립보드에도 복사하고, PDF는 A4 가로 한 장에 맞춥니다.",
+   "parts": [
+    "SVG에 화면 스타일을 입혀 그림으로 바꿈",
+    "PDF는 누를 때만 jsPDF를 인터넷에서 받아 씀"
+   ],
+   "notes": [
+    "인터넷이 끊겨 있으면 PDF는 안 되고 PNG는 됩니다."
+   ]
+  },
+  {
+   "id": "receiver",
+   "x": 100,
+   "y": 1000,
+   "h": 120,
+   "icon": "person",
+   "tint": "pink",
+   "lane": 4,
+   "title": "받는 사람",
+   "lines": [
+    "Claude 없어도 됨",
+    "파일 더블클릭"
+   ],
+   "mono": "메일 · 메신저",
+   "what": "HTML 파일 하나만 받으면 브라우저로 바로 봅니다. 설치나 로그인이 필요 없습니다.",
+   "parts": [
+    "보기, 표시 그리기, PNG·PDF 저장 모두 가능",
+    "코드지도 편집 → JSON 저장으로 고친 데이터를 돌려줄 수 있음"
+   ],
+   "notes": [
+    "지도에 사람 이름·비밀 값이 없는지 보내기 전에 한 번 봅니다."
+   ]
+  },
+  {
+   "id": "storage",
+   "x": 580,
+   "y": 1000,
+   "h": 120,
+   "icon": "drive",
+   "tint": "pink",
+   "lane": 4,
+   "title": "브라우저 기억",
+   "lines": [
+    "표시·보기 방식·편집본",
+    "이 브라우저에만"
+   ],
+   "mono": "localStorage",
+   "what": "보는 사람의 브라우저에 작게 저장해 두는 칸입니다. 다시 열면 그린 표시와 마지막 보기 방식, 고친 지도가 그대로 있습니다.",
+   "parts": [
+    "<code>&lt;storageKey&gt;:anno</code> 표시",
+    "<code>:mode</code> 보기 방식 · <code>:map</code> 편집본 · <code>:prefs</code> 색·두께"
+   ],
+   "notes": [
+    "저장이 막힌 브라우저(사생활 보호 창 등)에서도 오류 없이 그냥 기억만 안 합니다."
+   ]
+  },
+  {
+   "id": "internet",
+   "x": 1060,
+   "y": 1000,
+   "h": 120,
+   "icon": "globe",
+   "tint": "pink",
+   "lane": 4,
+   "title": "인터넷",
+   "lines": [
+    "글꼴 Google Fonts",
+    "PDF 도구 jsPDF"
+   ],
+   "mono": "fonts · cdnjs",
+   "what": "HTML 밖에서 받아 오는 것은 이 두 가지뿐입니다. 둘 다 없어도 지도는 열립니다.",
+   "parts": [
+    "글꼴: 열 때 받음. 없으면 기본 글꼴",
+    "jsPDF 2.5.1: PDF 버튼을 누를 때만 받음"
+   ],
+   "notes": [
+    "완전히 오프라인으로 쓰려면 글꼴과 jsPDF를 파일 안에 넣는 작업이 더 필요합니다."
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "d": "M920 244 V298",
+   "step": 4,
+   "label": "한 장으로",
+   "lx": 920,
+   "ly": 272,
+   "n": 4
+  },
+  {
+   "d": "M200 220 V270 H440 V298",
+   "step": 2,
+   "label": "스킬로 설치",
+   "lx": 320,
+   "ly": 270,
+   "n": 2
+  },
+  {
+   "d": "M1160 220 V270 H990 V298",
+   "step": 4,
+   "dash": true
+  },
+  {
+   "d": "M300 360 H338",
+   "step": 3,
+   "dash": true
+  },
+  {
+   "d": "M540 360 H578",
+   "step": 3,
+   "label": "읽고 쓰기",
+   "lx": 560,
+   "ly": 274,
+   "n": 3
+  },
+  {
+   "d": "M780 360 H818",
+   "step": 4
+  },
+  {
+   "d": "M1020 360 H1058",
+   "step": 4
+  },
+  {
+   "d": "M1110 420 V452 H680 V538",
+   "step": 5,
+   "dash": true,
+   "label": "열어서 재기",
+   "lx": 1000,
+   "ly": 452
+  },
+  {
+   "d": "M540 600 H578",
+   "step": 5
+  },
+  {
+   "d": "M440 540 V422",
+   "step": 5,
+   "dash": true,
+   "label": "고칠 곳 목록",
+   "lx": 440,
+   "ly": 482,
+   "n": 5
+  },
+  {
+   "d": "M1210 420 V728",
+   "step": 6,
+   "label": "더블클릭",
+   "lx": 1210,
+   "ly": 600
+  },
+  {
+   "d": "M880 768 V422",
+   "step": 6,
+   "dash": true,
+   "label": "JSON 저장",
+   "lx": 880,
+   "ly": 600
+  },
+  {
+   "d": "M680 888 V998",
+   "step": 6,
+   "dash": true,
+   "label": "이 브라우저에 기억",
+   "lx": 680,
+   "ly": 944
+  },
+  {
+   "d": "M440 888 V1060 H578",
+   "step": 6,
+   "dash": true
+  },
+  {
+   "d": "M920 888 V1060 H782",
+   "step": 6,
+   "dash": true
+  },
+  {
+   "d": "M1160 888 V998",
+   "step": 6,
+   "dash": true,
+   "label": "PDF 도구 받기",
+   "lx": 1160,
+   "ly": 944
+  },
+  {
+   "d": "M200 912 V998",
+   "step": 6,
+   "label": "파일째 보내기",
+   "lx": 200,
+   "ly": 956
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "title": "엔진 만들기",
+   "cap": "코드지도 폴더에 화면 틀·엔진 JS·겹침 검사 규칙·설명서·테스트를 만들어 둡니다.",
+   "nodes": [
+    "docs",
+    "frame",
+    "js",
+    "rule",
+    "tests"
+   ],
+   "edges": [],
+   "extra": [
+    "g-engine"
+   ]
+  },
+  {
+   "n": 2,
+   "title": "스킬로 설치",
+   "cap": "npm run pack-skill이 설명서와 엔진을 Claude Code 스킬 폴더로 복사합니다.",
+   "nodes": [
+    "docs",
+    "skill"
+   ],
+   "edges": [
+    1
+   ]
+  },
+  {
+   "n": 3,
+   "title": "읽고 쓰기",
+   "cap": "/code-map 으로 불리면 Claude가 대상 프로젝트를 읽기만 하고, 지도 데이터(JSON)를 씁니다.",
+   "nodes": [
+    "target",
+    "skill",
+    "json"
+   ],
+   "edges": [
+    3,
+    4
+   ]
+  },
+  {
+   "n": 4,
+   "title": "한 장으로 빌드",
+   "cap": "build.mjs가 데이터를 검사한 뒤 엔진과 합쳐 HTML 한 장을 만듭니다. 빌드 도우미는 단위 테스트로 지킵니다.",
+   "nodes": [
+    "frame",
+    "js",
+    "rule",
+    "tests",
+    "json",
+    "build",
+    "html"
+   ],
+   "edges": [
+    0,
+    2,
+    5,
+    6
+   ],
+   "extra": [
+    "g-engine"
+   ]
+  },
+  {
+   "n": 5,
+   "title": "겹침 검사",
+   "cap": "check.mjs가 화면 없는 크롬으로 열어 겹친 곳을 찾습니다. 있으면 Claude가 고치고 다시 빌드합니다. 통과 전에는 완료가 아닙니다.",
+   "nodes": [
+    "html",
+    "check",
+    "chrome",
+    "skill"
+   ],
+   "edges": [
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "n": 6,
+   "title": "열어 보고 나누기",
+   "cap": "더블클릭하면 파일 안의 엔진이 그리고, 설명·표시·편집·내보내기가 돌아갑니다. 파일째 보내면 누구나 봅니다.",
+   "nodes": [
+    "html",
+    "draw",
+    "panels",
+    "anno",
+    "edit",
+    "export",
+    "receiver",
+    "storage",
+    "internet",
+    "build"
+   ],
+   "edges": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "extra": [
+    "g-page"
+   ]
+  }
+ ]
+}

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { validateMap, jsonForScript, buildHtml, engineIconNames, faviconUrl } from '../lib/build-lib.mjs'
 
-const hoho = JSON.parse(fs.readFileSync(new URL('../examples/hoho-playground.json', import.meta.url), 'utf8'))
+const sample = JSON.parse(fs.readFileSync(new URL('../examples/codemap-self.json', import.meta.url), 'utf8'))
 const icons = engineIconNames(fs.readFileSync(new URL('../engine/js/01-core.js', import.meta.url), 'utf8'))
-const clone = () => structuredClone(hoho)
+const clone = () => structuredClone(sample)
 
 test('engine icon list is read from 01-core.js', () => {
   assert.equal(icons.length, 15)
@@ -13,7 +13,7 @@ test('engine icon list is read from 01-core.js', () => {
 })
 
 test('the example map is valid', () => {
-  assert.deepEqual(validateMap(hoho, icons), [])
+  assert.deepEqual(validateMap(sample, icons), [])
 })
 
 test('broken references are reported', () => {

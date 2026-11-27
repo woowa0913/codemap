@@ -4,9 +4,17 @@
 **지도 데이터(JSON)** 를 **그리는 엔진(JS)** 에 넣으면 **화면(HTML 한 장)** 이 나옵니다.
 앞으로 **앱**과 **Claude Code 스킬**로 키울 예정입니다.
 
+![코드지도 시연: 단계별 넘기기 → 칸 눌러 설명 → 안으로 들어가기 → Esc로 나오기 → 파일 그래프에서 연결 따라가기](docs/images/demo.gif)
+
+| 전체도 | 파일 그래프 (자동) |
+|---|---|
+| ![이 저장소 자신을 그린 코드지도](docs/images/overview.png) | ![마우스를 올린 파일의 연결만 진하게](docs/images/file-graph.png) |
+
+위 그림은 이 저장소 자신을 그린 예시(`examples/codemap-self.html`)입니다.
+
 ## 열기
 
-`examples/hoho-playground.html`을 더블클릭하면 브라우저에서 열립니다. 설치도 서버도 필요 없습니다.
+`examples/codemap-self.html`(이 저장소 자신을 그린 코드지도)을 더블클릭하면 브라우저에서 열립니다. 설치도 서버도 필요 없습니다.
 PDF 저장만 인터넷이 필요합니다(누를 때 cdnjs에서 jsPDF를 받음).
 
 ## 새 지도 만들기 / 고친 뒤 다시 만들기
@@ -14,7 +22,7 @@ PDF 저장만 인터넷이 필요합니다(누를 때 cdnjs에서 jsPDF를 받�
 Node 20 이상이 있으면 됩니다. 설치할 패키지는 없습니다.
 
 ```bash
-node build.mjs examples/hoho-playground.json            # → examples/hoho-playground.html
+node build.mjs examples/codemap-self.json              # → examples/codemap-self.html
 node build.mjs 내지도.json 결과.html                       # 이름을 정해서 만들기
 npm run build                                           # 예시 다시 만들기
 npm test                                                # 단위 테스트 17개 (1초 안쪽)
@@ -73,10 +81,10 @@ npm run pack-skill                                      # 스킬로 설치 → ~
 ## 파일
 
 ```
-examples/hoho-playground.json   지도 데이터 (아이들게임 프로젝트, 아이 이름은 가명) ← 프로젝트마다 바뀌는 것은 여기만
-examples/hoho-src-files.json    예시의 들어가기 단계: 게임 화면 코드 파일 그래프 (graph.mjs로 뽑음)
-examples/hoho-server-files.json 예시의 들어가기 단계: 서버 함수 코드 파일 그래프
-examples/hoho-playground.html   위 데이터로 만든 결과 (더블클릭해서 보기, 세 단계)
+examples/codemap-self.json        지도 데이터 (이 저장소 자신) ← 프로젝트마다 바뀌는 것은 여기만
+examples/codemap-engine.json      예시의 들어가기 단계: 엔진 JS 상세도 (손으로 그림)
+examples/codemap-tools-files.json 예시의 들어가기 단계: 도구 파일 그래프 (graph.mjs로 뽑음)
+examples/codemap-self.html        위 데이터로 만든 결과 (더블클릭해서 보기, 세 단계)
 engine/template.html            화면 틀 (편집 도구 줄은 제목 바로 아래)
 engine/favicon.svg              브라우저 탭 아이콘 (빌드 때 HTML 안에 data: 주소로 넣음)
 engine/css/*.css                색·모양 (다크모드 포함), 번호 순서대로 합쳐짐

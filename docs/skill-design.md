@@ -65,7 +65,7 @@ code-map/
   SKILL.md             부르는 말, 두 갈래, 순서, 규칙
   reference/schema.md  지도 데이터 모양과 좌표 규칙, 좋은 예·나쁜 예
   engine/ …            이 저장소의 engine/, lib/, build.mjs, checks/ 사본
-  examples/hoho-playground.json
+  examples/codemap-self.json
 ```
 
 엔진을 스킬 안에 **복사**해 두면 이 폴더가 없어도 스킬이 돕니다. 대신 엔진을 고치면 다시 복사해야 하므로, 이 저장소에 `npm run pack-skill`(복사 명령)을 두는 것을 제안합니다.

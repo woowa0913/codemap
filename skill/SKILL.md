@@ -16,7 +16,7 @@ SKILL_DIR/
   graph.mjs        폴더 안 파일 연결을 코드에서 뽑아 "파일 그래프" 지도 JSON을 만든다 (JS·TS·파이썬)
   engine/ lib/ checks/   엔진 (고치지 않는다)
   reference/schema.md    지도 데이터 모양과 좌표 규칙 ← 데이터를 쓰기 전에 반드시 읽는다
-  examples/hoho-playground.json   잘 된 예시 하나
+  examples/codemap-self.json   잘 된 예시 (코드지도 자신. 들어가기 2곳 포함)
 ```
 
 필요한 것: Node.js 20 이상. 겹침 검사에는 크롬·Chromium·Edge 중 하나.
@@ -56,7 +56,7 @@ SKILL_DIR/
 
 ## 3. 지도 데이터 쓰기
 
-`reference/schema.md`를 읽고 그 규칙대로 `<id>.json`을 쓴다. `examples/hoho-playground.json`이 모범 답안이다.
+`reference/schema.md`를 읽고 그 규칙대로 `<id>.json`을 쓴다. `examples/codemap-self.json`이 모범 답안이다.
 
 - 한 장에 **칸 20개 이하**. 넘으면 성격이 같은 것을 한 칸으로 묶는다(예: 뉴스·날씨·증권 → 한 칸).
 - 그래도 크면 **전체도**를 먼저 그리고, 안이 궁금한 칸만 **눌러서 들어가기**로 이어 붙인다(`schema.md`의 "눌러서 들어가기").

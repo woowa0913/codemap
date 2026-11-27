@@ -1,0 +1,476 @@
+{
+ "id": "codemap-tools-files",
+ "kind": "graph",
+ "title": "코드지도 도구 파일 그래프",
+ "crumb": "도구 파일",
+ "lede": "이 폴더 안의 파일이 서로 어떻게 불러 쓰는지 코드에서 자동으로 뽑은 그림입니다. 파일에 마우스를 올리거나 눌러 보세요.",
+ "meta": [
+  "기준 <b>2026-11-28</b> · 커밋 <b>075e660</b>",
+  "파일 <b>12</b>개 · 연결 <b>11</b>개"
+ ],
+ "hint": "파란 선 = 고른 파일이 불러 쓰는 것 · 주황 선 = 고른 파일을 불러 쓰는 것 · 빨간 선 = 서로 불러 씀 · 주황 점 = 커밋 안 한 변경 · 코드에서 자동으로 뽑음(동적 불러오기는 빠질 수 있음)",
+ "heads": [
+  "파일",
+  "연결",
+  "알아둘 점"
+ ],
+ "laneLabels": "top",
+ "storageKey": "codemap:codemap-tools-files",
+ "fileName": "이 폴더_파일그래프",
+ "start": "f0",
+ "view": {
+  "w": 1290,
+  "h": 500
+ },
+ "lanes": [
+  {
+   "y": 0,
+   "h": 142,
+   "name": "(바로 안)",
+   "fill": "var(--lane-a)",
+   "ink": "var(--lane-a-ink)",
+   "tint": "var(--tint-violet)"
+  },
+  {
+   "y": 142,
+   "h": 58,
+   "name": "checks/",
+   "fill": "var(--lane-b)",
+   "ink": "var(--lane-b-ink)",
+   "tint": "var(--tint-blue)"
+  },
+  {
+   "y": 200,
+   "h": 142,
+   "name": "lib/",
+   "fill": "var(--lane-c)",
+   "ink": "var(--lane-c-ink)",
+   "tint": "var(--tint-green)"
+  },
+  {
+   "y": 342,
+   "h": 58,
+   "name": "scripts/",
+   "fill": "var(--lane-a)",
+   "ink": "var(--lane-a-ink)",
+   "tint": "var(--tint-violet)"
+  },
+  {
+   "y": 400,
+   "h": 100,
+   "name": "tests/",
+   "fill": "var(--lane-b)",
+   "ink": "var(--lane-b-ink)",
+   "tint": "var(--tint-blue)"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "f0",
+   "file": true,
+   "x": 191,
+   "y": 56,
+   "w": 97,
+   "h": 30,
+   "lane": 0,
+   "icon": "folder",
+   "tint": "violet",
+   "title": "build.mjs",
+   "lines": [],
+   "what": "<code>build.mjs</code> · 28줄",
+   "parts": [
+    "불러 씀 → <code>bundle.mjs</code>"
+   ],
+   "notes": [
+    "입구 파일: 이 폴더 안에서는 아무도 불러 쓰지 않아요. 페이지·API 진입점이거나 안 쓰는 파일일 수 있어요.",
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  },
+  {
+   "id": "f1",
+   "file": true,
+   "x": 191,
+   "y": 14,
+   "w": 97,
+   "h": 30,
+   "lane": 0,
+   "icon": "folder",
+   "tint": "violet",
+   "title": "check.mjs",
+   "lines": [],
+   "what": "<code>check.mjs</code> · 93줄",
+   "parts": [
+    "다른 파일과 연결이 없어요"
+   ],
+   "notes": [
+    "입구 파일: 이 폴더 안에서는 아무도 불러 쓰지 않아요. 페이지·API 진입점이거나 안 쓰는 파일일 수 있어요.",
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  },
+  {
+   "id": "f2",
+   "file": true,
+   "x": 169,
+   "y": 156,
+   "w": 142,
+   "h": 30,
+   "lane": 1,
+   "icon": "folder",
+   "tint": "blue",
+   "title": "layout-check.js",
+   "lines": [],
+   "what": "<code>checks/layout-check.js</code> · 66줄",
+   "parts": [
+    "다른 파일과 연결이 없어요"
+   ],
+   "notes": [
+    "입구 파일: 이 폴더 안에서는 아무도 불러 쓰지 않아요. 페이지·API 진입점이거나 안 쓰는 파일일 수 있어요.",
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  },
+  {
+   "id": "f3",
+   "file": true,
+   "x": 191,
+   "y": 98,
+   "w": 97,
+   "h": 30,
+   "lane": 0,
+   "icon": "folder",
+   "tint": "violet",
+   "title": "graph.mjs",
+   "lines": [],
+   "what": "<code>graph.mjs</code> · 47줄",
+   "parts": [
+    "불러 씀 → <code>graph-extract.mjs</code>",
+    "불러 씀 → <code>graph-map.mjs</code>"
+   ],
+   "notes": [
+    "입구 파일: 이 폴더 안에서는 아무도 불러 쓰지 않아요. 페이지·API 진입점이거나 안 쓰는 파일일 수 있어요.",
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  },
+  {
+   "id": "f4",
+   "file": true,
+   "x": 936,
+   "y": 235,
+   "w": 127,
+   "h": 30,
+   "lane": 2,
+   "icon": "folder",
+   "tint": "green",
+   "title": "build-lib.mjs",
+   "lines": [],
+   "what": "<code>lib/build-lib.mjs</code> · 92줄",
+   "parts": [
+    "나를 씀 ← <code>bundle.mjs</code>",
+    "나를 씀 ← <code>build.test.mjs</code>",
+    "나를 씀 ← <code>drill-graph.test.mjs</code>"
+   ],
+   "notes": [
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  },
+  {
+   "id": "f5",
+   "file": true,
+   "x": 575,
+   "y": 214,
+   "w": 104,
+   "h": 30,
+   "lane": 2,
+   "icon": "folder",
+   "tint": "green",
+   "title": "bundle.mjs",
+   "lines": [],
+   "what": "<code>lib/bundle.mjs</code> · 73줄",
+   "parts": [
+    "불러 씀 → <code>build-lib.mjs</code>",
+    "나를 씀 ← <code>build.mjs</code>",
+    "나를 씀 ← <code>drill-graph.test.mjs</code>"
+   ],
+   "notes": [
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  },
+  {
+   "id": "f6",
+   "file": true,
+   "x": 549,
+   "y": 256,
+   "w": 156,
+   "h": 30,
+   "lane": 2,
+   "icon": "folder",
+   "tint": "green",
+   "title": "graph-extract.mjs",
+   "lines": [],
+   "what": "<code>lib/graph-extract.mjs</code> · 126줄",
+   "parts": [
+    "나를 씀 ← <code>graph.mjs</code>",
+    "나를 씀 ← <code>drill-graph.test.mjs</code>"
+   ],
+   "notes": [
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  },
+  {
+   "id": "f7",
+   "file": true,
+   "x": 925,
+   "y": 277,
+   "w": 149,
+   "h": 30,
+   "lane": 2,
+   "icon": "folder",
+   "tint": "green",
+   "title": "graph-layout.mjs",
+   "lines": [],
+   "what": "<code>lib/graph-layout.mjs</code> · 138줄",
+   "parts": [
+    "나를 씀 ← <code>graph-map.mjs</code>",
+    "나를 씀 ← <code>drill-graph.test.mjs</code>"
+   ],
+   "notes": [
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  },
+  {
+   "id": "f8",
+   "file": true,
+   "x": 564,
+   "y": 298,
+   "w": 127,
+   "h": 30,
+   "lane": 2,
+   "icon": "folder",
+   "tint": "green",
+   "title": "graph-map.mjs",
+   "lines": [],
+   "what": "<code>lib/graph-map.mjs</code> · 120줄",
+   "parts": [
+    "불러 씀 → <code>graph-layout.mjs</code>",
+    "나를 씀 ← <code>graph.mjs</code>",
+    "나를 씀 ← <code>drill-graph.test.mjs</code>"
+   ],
+   "notes": [
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  },
+  {
+   "id": "f9",
+   "file": true,
+   "x": 173,
+   "y": 356,
+   "w": 134,
+   "h": 30,
+   "lane": 3,
+   "icon": "folder",
+   "tint": "violet",
+   "title": "pack-skill.mjs",
+   "lines": [],
+   "what": "<code>scripts/pack-skill.mjs</code> · 46줄",
+   "parts": [
+    "다른 파일과 연결이 없어요"
+   ],
+   "notes": [
+    "입구 파일: 이 폴더 안에서는 아무도 불러 쓰지 않아요. 페이지·API 진입점이거나 안 쓰는 파일일 수 있어요.",
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  },
+  {
+   "id": "f10",
+   "file": true,
+   "x": 173,
+   "y": 414,
+   "w": 134,
+   "h": 30,
+   "lane": 4,
+   "icon": "folder",
+   "tint": "blue",
+   "title": "build.test.mjs",
+   "lines": [],
+   "what": "<code>tests/build.test.mjs</code> · 58줄",
+   "parts": [
+    "불러 씀 → <code>build-lib.mjs</code>"
+   ],
+   "notes": [
+    "입구 파일: 이 폴더 안에서는 아무도 불러 쓰지 않아요. 페이지·API 진입점이거나 안 쓰는 파일일 수 있어요.",
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  },
+  {
+   "id": "f11",
+   "file": true,
+   "x": 150,
+   "y": 456,
+   "w": 179,
+   "h": 30,
+   "lane": 4,
+   "icon": "folder",
+   "tint": "blue",
+   "title": "drill-graph.test.mjs",
+   "lines": [],
+   "what": "<code>tests/drill-graph.test.mjs</code> · 129줄",
+   "parts": [
+    "불러 씀 → <code>build-lib.mjs</code>",
+    "불러 씀 → <code>bundle.mjs</code>",
+    "불러 씀 → <code>graph-extract.mjs</code>",
+    "불러 씀 → <code>graph-layout.mjs</code>",
+    "불러 씀 → <code>graph-map.mjs</code>"
+   ],
+   "notes": [
+    "입구 파일: 이 폴더 안에서는 아무도 불러 쓰지 않아요. 페이지·API 진입점이거나 안 쓰는 파일일 수 있어요.",
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "d": "M288 71 C431.5 71 431.5 229 573 229",
+   "step": 1,
+   "thin": true,
+   "from": "f0",
+   "to": "f5"
+  },
+  {
+   "d": "M288 113 C418.5 113 418.5 271 547 271",
+   "step": 1,
+   "thin": true,
+   "from": "f3",
+   "to": "f6"
+  },
+  {
+   "d": "M288 113 C426 113 426 313 562 313",
+   "step": 1,
+   "thin": true,
+   "from": "f3",
+   "to": "f8"
+  },
+  {
+   "d": "M679 229 C807.5 229 807.5 250 934 250",
+   "step": 1,
+   "thin": true,
+   "from": "f5",
+   "to": "f4"
+  },
+  {
+   "d": "M691 313 C808 313 808 292 923 292",
+   "step": 1,
+   "thin": true,
+   "from": "f8",
+   "to": "f7"
+  },
+  {
+   "d": "M307 429 C621.5 429 621.5 250 934 250",
+   "step": 1,
+   "thin": true,
+   "from": "f10",
+   "to": "f4"
+  },
+  {
+   "d": "M329 471 C632.5 471 632.5 250 934 250",
+   "step": 1,
+   "thin": true,
+   "from": "f11",
+   "to": "f4"
+  },
+  {
+   "d": "M329 471 C452 471 452 229 573 229",
+   "step": 1,
+   "thin": true,
+   "from": "f11",
+   "to": "f5"
+  },
+  {
+   "d": "M329 471 C439 471 439 271 547 271",
+   "step": 1,
+   "thin": true,
+   "from": "f11",
+   "to": "f6"
+  },
+  {
+   "d": "M329 471 C627 471 627 292 923 292",
+   "step": 1,
+   "thin": true,
+   "from": "f11",
+   "to": "f7"
+  },
+  {
+   "d": "M329 471 C446.5 471 446.5 313 562 313",
+   "step": 1,
+   "thin": true,
+   "from": "f11",
+   "to": "f8"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "title": "(바로 안) 파일",
+   "cap": "알약 3개와 거기서 나가는 선",
+   "nodes": [
+    "f0",
+    "f1",
+    "f3"
+   ],
+   "edges": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "n": 2,
+   "title": "checks/ 파일",
+   "cap": "알약 1개와 거기서 나가는 선",
+   "nodes": [
+    "f2"
+   ],
+   "edges": []
+  },
+  {
+   "n": 3,
+   "title": "lib/ 파일",
+   "cap": "알약 5개와 거기서 나가는 선",
+   "nodes": [
+    "f4",
+    "f5",
+    "f6",
+    "f7",
+    "f8"
+   ],
+   "edges": [
+    3,
+    4
+   ]
+  },
+  {
+   "n": 4,
+   "title": "scripts/ 파일",
+   "cap": "알약 1개와 거기서 나가는 선",
+   "nodes": [
+    "f9"
+   ],
+   "edges": []
+  },
+  {
+   "n": 5,
+   "title": "tests/ 파일",
+   "cap": "알약 2개와 거기서 나가는 선",
+   "nodes": [
+    "f10",
+    "f11"
+   ],
+   "edges": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ]
+  }
+ ]
+}

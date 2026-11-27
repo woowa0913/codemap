@@ -25,9 +25,9 @@ const items = [
   ['build.mjs', 'build.mjs'],
   ['check.mjs', 'check.mjs'],
   ['graph.mjs', 'graph.mjs'],
-  ['examples/hoho-playground.json', 'examples/hoho-playground.json'],
-  ['examples/hoho-src-files.json', 'examples/hoho-src-files.json'], // 예시의 들어가기 단계 (파일 그래프)
-  ['examples/hoho-server-files.json', 'examples/hoho-server-files.json'],
+  ['examples/codemap-self.json', 'examples/codemap-self.json'],
+  ['examples/codemap-engine.json', 'examples/codemap-engine.json'], // 예시의 들어가기 단계 (손으로 그린 상세도)
+  ['examples/codemap-tools-files.json', 'examples/codemap-tools-files.json'], // (자동 파일 그래프)
 ]
 
 try {
