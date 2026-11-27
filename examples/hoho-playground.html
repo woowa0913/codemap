@@ -1,0 +1,2435 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>호호 놀이터 코드지도</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fff'/%3E%3Cg fill='none' stroke='%232b67d8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 9 12 5.8 19.5 9 27.5 5.8V23L19.5 26.2 12 23 4.5 26.2Z' stroke-width='2.4'/%3E%3Cpath d='M13.6 12.6 9.6 16l4 3.4M18.4 12.6l4 3.4-4 3.4' stroke-width='2.6'/%3E%3C/g%3E%3C/svg%3E">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* 코드지도 엔진 스타일. 색은 모두 :root 토큰이고, 다크모드는 아래 두 블록에서 같은 토큰을 바꾼다. */
+:root {
+  --bg: #f3f5fa;
+  --paper: #ffffff;
+  --ink: #1b2233;
+  --muted: #687089;
+  --line: #dfe3ee;
+  --lane-a: #f6f3ff;   /* 가로 줄 1~3 배경 */
+  --lane-b: #f1f6ff;
+  --lane-c: #f0faf6;
+  --lane-a-ink: #6b4fd8;
+  --lane-b-ink: #2f6fe4;
+  --lane-c-ink: #128a63;
+  --s1: #2f6fe4; --s2: #f08a1c; --s3: #7b55e0; --s4: #2f6fe4; --s5: #19a37a; --s6: #e0457b;
+  --tint-violet: #efe9ff; --tint-blue: #e6efff; --tint-green: #e2f6ee; --tint-orange: #fff0e0; --tint-pink: #ffe8f0; --tint-slate: #eceff5;
+  --warn-bg: #fff3df; --warn-ink: #b35c00;
+  --shadow: rgba(27, 34, 51, 0.08);
+  --font: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151d; --paper: #1b202b; --ink: #e8ebf3; --muted: #9aa2b8; --line: #2c3342;
+    --lane-a: #1a1828; --lane-b: #161c2a; --lane-c: #142320;
+    --lane-a-ink: #a891ff; --lane-b-ink: #7ea8ff; --lane-c-ink: #4fd0a2;
+    --s1: #6f9dff; --s2: #ffaa55; --s3: #a78bff; --s4: #6f9dff; --s5: #4fd0a2; --s6: #ff7aa6;
+    --tint-violet: #2a2445; --tint-blue: #1f2c4a; --tint-green: #1a3a30; --tint-orange: #3d2c18; --tint-pink: #3d1f2c; --tint-slate: #262c3a;
+    --warn-bg: #3a2a12; --warn-ink: #ffb35c; --shadow: rgba(0, 0, 0, 0.35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151d; --paper: #1b202b; --ink: #e8ebf3; --muted: #9aa2b8; --line: #2c3342;
+  --lane-a: #1a1828; --lane-b: #161c2a; --lane-c: #142320;
+  --lane-a-ink: #a891ff; --lane-b-ink: #7ea8ff; --lane-c-ink: #4fd0a2;
+  --s1: #6f9dff; --s2: #ffaa55; --s3: #a78bff; --s4: #6f9dff; --s5: #4fd0a2; --s6: #ff7aa6;
+  --tint-violet: #2a2445; --tint-blue: #1f2c4a; --tint-green: #1a3a30; --tint-orange: #3d2c18; --tint-pink: #3d1f2c; --tint-slate: #262c3a;
+  --warn-bg: #3a2a12; --warn-ink: #ffb35c; --shadow: rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; } /* also when opened as a plain file */
+body { background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.55; }
+.wrap { max-width: none; margin: 0; padding-block: 28px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 18px; }
+
+.board { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 10px 30px var(--shadow); overflow: hidden; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding: 26px 28px 18px; border-bottom: 1px solid var(--line); }
+.head > div { min-width: 0; }
+h1 { margin: 0; font-size: clamp(22px, 3vw, 30px); font-weight: 900; letter-spacing: -0.02em; text-wrap: balance; }
+.lede { margin: 6px 0 0; color: var(--muted); font-size: 14.5px; max-width: 62ch; }
+.meta { font-family: var(--mono); font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; line-height: 1.7; }
+.meta b { color: var(--ink); font-weight: 600; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 14px 28px; border-bottom: 1px solid var(--line); font-size: 13px; font-weight: 700; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.dot { width: 20px; height: 20px; border-radius: 50%; color: #fff; font-size: 11.5px; font-weight: 800; display: inline-grid; place-items: center; }
+
+.diagram-wrap { display: grid; }
+/* the map scrolls both ways inside its own box once zoomed in; one finger pans, two fingers zoom */
+/* 그림 상자는 가로로만 스크롤. 세로는 페이지가 스크롤해서, 그림 위에서도 휠이 막히지 않는다 */
+.diagram { overflow-x: auto; overflow-y: hidden; touch-action: pan-x pan-y; }
+.diagram svg { display: block; margin-inline: auto; height: auto; max-width: none; font-family: var(--font); }
+/* own row above the map, right-aligned, so it never covers a card */
+.toolrow { border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+.maptools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; padding: 12px 14px 4px; }
+.right-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-left: auto; }
+.annotools, .export { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 5px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 14px var(--shadow); }
+.annotools button, .export button { all: unset; cursor: pointer; height: 32px; min-width: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: var(--ink); }
+.annotools button:hover, .export button:hover { background: var(--tint-slate); }
+.annotools button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.annotools svg, .export svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.annotools svg .fillc { fill: currentColor; stroke: none; }
+.annotools button:focus-visible, .export button:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.annotools .sep { width: 1px; height: 22px; background: var(--line); margin: 0 3px; }
+#anno-clear.armed { background: var(--warn-bg); color: var(--warn-ink); }
+.export button { padding: 0 10px; font-size: 13px; font-weight: 700; }
+.tool-help { margin: 0; padding: 2px 18px 8px; font-size: 12.5px; color: var(--muted); }
+#map.drawing { cursor: crosshair; }
+#anno [data-i] { cursor: move; touch-action: none; }
+#map.drawing #anno [data-i] { cursor: crosshair; }
+.anno-t { font-size: 14px; font-weight: 800; fill: #1b2233; }
+.anno-n { font-size: 15px; font-weight: 900; fill: #1b2233; pointer-events: none; }
+.anno-handle { fill: #fff; stroke: rgba(27, 34, 51, 0.6); pointer-events: none; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.25)); }
+.anno-handles [data-part] { touch-action: none; }
+.tip { position: fixed; z-index: 40; pointer-events: none; background: var(--ink); color: var(--paper); font-size: 12.5px; font-weight: 700; padding: 5px 9px; border-radius: 8px; box-shadow: 0 4px 14px var(--shadow); white-space: nowrap; }
+.anno-input { position: fixed; z-index: 20; margin: 0; padding: 0; border: 0; outline: 0; background: transparent; resize: none; overflow: hidden; white-space: pre; text-align: center; font-family: var(--font); font-weight: 800; caret-color: currentColor; }
+.anno-input::placeholder { color: currentColor; opacity: 0.45; }
+.field-input { position: fixed; z-index: 20; transform: translateY(-50%); margin: 0; padding: 1px 4px; border: 0; border-radius: 4px; outline: 2px solid var(--s1); background: var(--paper); }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 30; background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; box-shadow: 0 8px 24px var(--shadow); max-width: calc(100vw - 32px); }
+.zoom { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 14px var(--shadow); }
+.zoom button { all: unset; cursor: pointer; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font-size: 18px; font-weight: 800; color: var(--ink); background: var(--tint-slate); }
+.zoom button.fit { width: auto; padding: 0 10px; font-size: 12.5px; }
+.zoom button:focus-visible, .zoom input:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.zoom input { width: 110px; accent-color: var(--s1); }
+.zoom output { min-width: 40px; text-align: right; font-size: 12px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .zoom input { width: 72px; } .zoom { gap: 4px; padding: 5px 6px; } }
+.hint { margin: 0; padding: 10px 28px 16px; font-size: 12.5px; color: var(--muted); }
+
+/* svg parts */
+.lane-label { font-size: 15px; font-weight: 900; letter-spacing: 0.3em; writing-mode: vertical-rl; }
+.lane-label.top { font-size: 13px; letter-spacing: 0.02em; writing-mode: horizontal-tb; font-family: var(--mono); }
+.node { cursor: pointer; outline: none; }
+.node .card { fill: var(--paper); stroke: var(--line); stroke-width: 1; transition: stroke 0.15s; }
+.node .edge-top { fill: var(--ink); }
+.node:hover .card, .node:focus-visible .card { stroke: var(--s1); stroke-width: 2; }
+.node.on .card { stroke: var(--s1); stroke-width: 2.5; }
+.node .t { font-size: 15px; font-weight: 800; fill: var(--ink); }
+.node .d { font-size: 11.5px; fill: var(--muted); }
+.node .m { font-family: var(--mono); font-size: 10.5px; fill: var(--muted); }
+.node .icon { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.node .tag { font-size: 10.5px; font-weight: 700; }
+.group-box { fill: none; stroke-width: 1.6; stroke-dasharray: 6 5; }
+.pill-bg { fill: var(--paper); stroke-width: 1.6; }
+.pill-t { font-size: 13px; font-weight: 800; }
+/* every line is a marching dash so the direction of travel is visible; password/record traffic is dotted */
+.flow { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 9 7; animation: march 0.9s linear infinite; }
+.flow.dash { stroke-dasharray: 2 7; animation-name: march-dot; animation-duration: 0.7s; }
+@keyframes march { to { stroke-dashoffset: -16; } }
+@keyframes march-dot { to { stroke-dashoffset: -9; } }
+.diamond { animation: glow 2.4s ease-in-out infinite; }
+@keyframes glow { 50% { stroke-width: 3.4; } }
+.chip-bg { fill: var(--paper); stroke-width: 1.4; }
+.chip-t { font-size: 11.5px; font-weight: 700; fill: var(--ink); }
+.chip-n { font-size: 10.5px; font-weight: 800; fill: #fff; }
+.diamond { fill: var(--paper); stroke: var(--s2); stroke-width: 2.2; }
+
+/* spec sheet */
+.spec { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 10px 30px var(--shadow); padding: 22px 26px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 32px; }
+.spec header { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.spec h2 { margin: 0; font-size: 20px; font-weight: 900; }
+.spec .where { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
+.spec .state { font-size: 12px; font-weight: 700; color: var(--warn-ink); background: var(--warn-bg); padding: 2px 10px; border-radius: 999px; }
+.spec h3 { margin: 10px 0 4px; font-size: 12px; letter-spacing: 0.12em; color: var(--muted); font-weight: 700; }
+.spec p, .spec li { font-size: 14.5px; margin: 0; }
+.spec ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+.spec code { font-family: var(--mono); font-size: 12.5px; background: var(--tint-slate); padding: 1px 6px; border-radius: 5px; overflow-wrap: anywhere; }
+.spec > div { min-width: 0; }
+
+.all { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 8px 26px 18px; }
+.all h2 { font-size: 16px; margin: 12px 0 8px; }
+.all ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 22px; }
+.all button { all: unset; cursor: pointer; display: flex; gap: 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px dashed var(--line); width: 100%; font-size: 14px; }
+.all button:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.all button small { color: var(--muted); font-size: 12px; }
+.all button b { font-weight: 700; }
+
+/* 한 줄: 왼쪽 단계 꼬리표, 오른쪽 끝에 알림·보기 방식·톱니바퀴 */
+.tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 28px; border-bottom: 1px solid var(--line); }
+.tools .legend { flex: 1 1 auto; padding: 0; border: 0; }
+.tools .pending { margin-left: auto; font-size: 12.5px; color: var(--warn-ink); background: var(--warn-bg); padding: 3px 12px; border-radius: 999px; }
+.modes { display: inline-flex; background: var(--tint-slate); border-radius: 12px; padding: 4px; gap: 4px; }
+.modes button { all: unset; cursor: pointer; padding: 7px 14px; border-radius: 9px; font-size: 13.5px; font-weight: 700; color: var(--muted); }
+.modes button[aria-selected="true"] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 4px var(--shadow); }
+.modes button:focus-visible, .legend button:focus-visible, .stepbar button:focus-visible, .vcard:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.legend button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border-radius: 999px; }
+.legend button:hover { background: var(--tint-slate); }
+.legend button[aria-current="step"] { background: var(--tint-blue); }
+
+/* 단계별: everything outside the step fades back */
+#map .lit-able { transition: opacity 0.35s; }
+#map.focus .lit-able:not(.lit) { opacity: 0.12; }
+.stepbar { display: flex; align-items: center; gap: 14px; padding: 12px 28px; border-bottom: 1px solid var(--line); }
+.stepbar p { margin: 0; flex: 1; min-width: 0; font-size: 14.5px; }
+.stepbar p b { margin-right: 6px; }
+.stepbar p small { color: var(--muted); margin-left: 6px; font-variant-numeric: tabular-nums; }
+.stepbar button { all: unset; cursor: pointer; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 800; background: var(--tint-slate); color: var(--ink); flex: none; }
+.stepbar button:disabled { opacity: 0.35; cursor: default; }
+
+/* 세로로 길게: one band per step, top to bottom */
+.tall { padding: 22px 28px 28px; display: grid; gap: 0; }
+.vstep { display: grid; gap: 12px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); }
+.vstep h3 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 900; }
+.vstep p { margin: 0; color: var(--muted); font-size: 14px; max-width: 70ch; }
+.vcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.vcard { all: unset; cursor: pointer; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 4px 10px; align-items: center; padding: 14px; background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 10px var(--shadow); }
+.vcard:hover { border-color: var(--s1); border-top-color: var(--ink); }
+.vcard .vi { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; }
+.vcard .vi svg { width: 21px; height: 21px; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vcard b { font-size: 15px; }
+.vcard .vd { grid-column: 1 / -1; font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+.vlink { height: 44px; display: grid; justify-items: center; }
+.vlink i { width: 3px; height: 100%; background: repeating-linear-gradient(to bottom, var(--c) 0 8px, transparent 8px 15px); background-size: 3px 15px; animation: drop 0.9s linear infinite; }
+@keyframes drop { to { background-position: 0 15px; } }
+
+@media (max-width: 720px) {
+  .tools, .stepbar { padding-left: 18px; padding-right: 18px; }
+  .tools .pending { margin-left: 0; }
+  .tall { padding: 16px 14px 20px; }
+  .head, .legend { padding-left: 18px; padding-right: 18px; }
+  .spec { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+  .all { padding: 6px 18px 14px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* 표시 도구의 채우기·선 창, 코드지도 편집 막대 */
+/* 채우기·선 버튼과 고르는 창 */
+.paint-btn i { width: 18px; height: 18px; border-radius: 50%; }
+.fill-chip { background: var(--c); box-shadow: 0 0 0 1.5px var(--line); }
+.stroke-chip { border: 4px solid var(--c); box-shadow: 0 0 0 1.5px var(--line), inset 0 0 0 1.5px var(--line); }
+.paint-btn.is-none i { background: linear-gradient(135deg, transparent 45%, #e5484d 45% 55%, transparent 55%); border-color: transparent; }
+.annotools button:disabled { opacity: 0.3; cursor: default; background: none; }
+.paint-pop { position: fixed; z-index: 35; padding: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px var(--shadow); display: grid; gap: 8px; }
+.paint-pop p { margin: 0; font-size: 12px; font-weight: 700; color: var(--muted); }
+.paint-pop .ps, .paint-pop .pw { display: flex; gap: 6px; flex-wrap: wrap; }
+.paint-pop .pc { all: unset; cursor: pointer; width: 24px; height: 24px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--line); }
+.paint-pop .pc.none { background: linear-gradient(135deg, var(--paper) 45%, #e5484d 45% 55%, var(--paper) 55%); }
+.paint-pop .pc[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+.paint-pop .pw button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 4px; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--ink); background: var(--tint-slate); }
+.paint-pop .pw button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.paint-pop .pw svg { width: 28px; height: 12px; stroke: currentColor; stroke-linecap: round; }
+.paint-pop .pc:focus-visible, .paint-pop .pw button:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+/* 코드지도 편집 */
+.gear { all: unset; cursor: pointer; width: 38px; height: 38px; border-radius: 12px; display: inline-grid; place-items: center; background: var(--tint-slate); color: var(--muted); position: relative; }
+.gear svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.gear:hover { color: var(--ink); }
+.gear[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.gear.has-edits::after { content: ''; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--s6); }
+.gear:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+/* 설명 위치 (16-dock): 아래 / 오른쪽 패널 / 접은 패널. 넓은 화면에서만 바뀌고, 좁으면 버튼을 숨기고 늘 아래 */
+.spec { position: relative; }
+.spec-tools { margin-left: auto; display: flex; gap: 6px; }
+.spec-tools button, .spec-open { all: unset; cursor: pointer; width: 32px; height: 32px; border-radius: 9px; display: inline-grid; place-items: center; background: var(--tint-slate); color: var(--muted); }
+.spec-tools button:hover, .spec-open:hover { color: var(--ink); }
+.spec-tools button:focus-visible, .spec-open:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.spec-tools svg, .spec-open svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.spec .d-fold, .spec .d-below, .spec-open, .spec-grip { display: none; }
+@media (min-width: 1100px) {
+  .wrap.side { grid-template-columns: minmax(0, 1fr) var(--side-w, clamp(320px, 26vw, 420px)); align-items: start; }
+  .wrap.side > .board, .wrap.side > .all { grid-column: 1; }
+  .wrap.side > .spec { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; grid-template-columns: minmax(0, 1fr); }
+  .wrap.side .spec .d-side { display: none; }
+  .wrap.side .spec .d-fold, .wrap.side .spec .d-below { display: inline-grid; }
+  .wrap.side .spec-grip { display: block; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; cursor: col-resize; touch-action: none; }
+  .wrap.side .spec-grip:hover, .wrap.resizing .spec-grip { background: linear-gradient(to right, transparent 3px, var(--s1) 3px 6px, transparent 6px); }
+  .wrap.resizing { user-select: none; cursor: col-resize; }
+  .wrap.folded { grid-template-columns: minmax(0, 1fr) 52px; }
+  .wrap.folded > .spec { display: block; padding: 10px; overflow: hidden; }
+  .wrap.folded > .spec > :not(.spec-open) { display: none; }
+  .wrap.folded .spec-open { display: inline-grid; }
+}
+@media (max-width: 1099px) { .spec-tools { display: none; } }
+.editbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 5px 8px; background: var(--paper); border: 1px solid var(--s1); border-radius: 12px; box-shadow: 0 4px 14px var(--shadow); font-size: 13px; }
+.editbar b { padding: 0 6px; color: var(--s1); }
+.editbar button { all: unset; cursor: pointer; height: 32px; padding: 0 9px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--ink); }
+.editbar button:hover { background: var(--tint-slate); }
+.editbar button:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.editbar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.editbar .done { background: var(--ink); color: var(--paper); }
+.editbar .done:hover { background: var(--ink); opacity: 0.9; }
+#edit-reset.armed { background: var(--warn-bg); color: var(--warn-ink); }
+.edit-check { font-size: 12px; font-weight: 700; color: var(--s5); padding: 0 6px; }
+.edit-check.warn { color: var(--warn-ink); }
+.edit-sel { fill: none; stroke: var(--s1); stroke-dasharray: 5 4; pointer-events: none; }
+#map.editing #anno { display: none; }
+#map.editing [data-item] { cursor: move; }
+#map.editing [data-edit] { cursor: text; }
+
+
+/* 눌러서 들어가기(18-drill)와 파일 그래프(17-graph) */
+/* 길 표시: 전체도 › API 서버 › 주문 파일 */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.crumbs a { color: var(--s1); font-weight: 700; text-decoration: none; padding: 2px 6px; margin: 0 -6px; border-radius: 6px; }
+.crumbs a:hover { background: var(--tint-blue); }
+.crumbs a:focus-visible { outline: 2px solid var(--s1); outline-offset: 1px; }
+.crumbs b { color: var(--ink); }
+.crumbs .sep { opacity: 0.6; }
+.crumbs .esc-btn { all: unset; cursor: pointer; margin-left: 6px; font-size: 12px; padding: 2px 6px; border-radius: 6px; }
+.crumbs .esc-btn:hover { background: var(--tint-slate); color: var(--ink); }
+.crumbs .esc-btn:focus-visible { outline: 2px solid var(--s1); outline-offset: 1px; }
+/* 제목 옆 "더 깊게 보기" 링크 */
+#cm-title { flex-wrap: wrap; }
+.deeper { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-left: 6px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 14px; font-weight: 700; letter-spacing: 0; color: var(--muted); }
+.deeper-label { font-weight: 600; }
+.deeper a { color: var(--s1); text-decoration: none; padding: 2px 6px; margin: 0 -6px; border-radius: 6px; }
+.deeper a:hover { background: var(--tint-blue); }
+.deeper a:focus-visible { outline: 2px solid var(--s1); outline-offset: 1px; }
+/* 제목 앞 파비콘. 하위 단계에서는 버튼(누르면 한 단계 위로) */
+#cm-title { display: flex; align-items: center; gap: 12px; }
+.title-icon { all: unset; flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; }
+.title-icon img { width: 34px; height: 34px; display: block; }
+button.title-icon { cursor: pointer; }
+button.title-icon:hover { background: var(--tint-blue); }
+button.title-icon:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+@media (max-width: 520px) { .title-icon { width: 30px; height: 30px; } .title-icon img { width: 26px; height: 26px; } }
+.crumbs kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); }
+/* 칸 모서리의 "안으로" 동그라미 */
+.drill-mark { cursor: pointer; }
+.drill-mark circle { fill: var(--s1); stroke: var(--paper); stroke-width: 2.5; transition: transform 0.15s; transform-box: fill-box; transform-origin: center; }
+.drill-mark path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.drill-mark:hover circle { transform: scale(1.12); }
+/* 설명 카드의 "안으로 들어가기" 버튼, 담당 꼬리표, 세로 보기의 표시 */
+.drill-go { all: unset; box-sizing: border-box; cursor: pointer; grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; padding: 10px 16px; border-radius: 12px; background: var(--s1); color: #fff; font-weight: 800; font-size: 15px; }
+.drill-go:hover { filter: brightness(1.08); }
+.drill-go:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.spec .owner { font-size: 12px; font-weight: 700; color: var(--muted); background: var(--tint-slate); padding: 2px 10px; border-radius: 999px; }
+.vcard .vdrill { grid-column: 2; justify-self: start; font-size: 12px; font-weight: 800; color: var(--s1); }
+/* 단계를 옮길 때: 누른 칸 쪽으로 커지며 사라지고, 새 단계는 살짝 나타난다 */
+.diagram { transition: transform 0.26s ease-in, opacity 0.26s ease-in; }
+.diagram.zooming-in { transform: scale(1.8); opacity: 0; }
+.diagram.arriving { transform: scale(0.96); opacity: 0; transition: none; }
+@media (prefers-reduced-motion: reduce) { .diagram { transition: none; } }
+/* 파일 그래프: 작은 알약, 옅은 선. 고른 파일의 연결만 진하게 */
+.node.file .card.pill { stroke: var(--line); stroke-width: 1.2; }
+.node.file .fname { font-family: var(--mono); font-size: 12px; font-weight: 600; fill: var(--ink); }
+.node.file.folded .card.pill { fill: var(--tint-slate); stroke-dasharray: 4 3; }
+.node.file.in-cycle .card.pill { stroke: var(--s6); stroke-width: 1.8; }
+.node.file .changed-dot { fill: var(--s2); }
+.flow.thin { stroke-width: 1.3; stroke-dasharray: none; animation: none; opacity: 0.6; }
+.flow.thin.cycle { stroke-width: 1.8; opacity: 0.9; }
+#map.trace .flow.thin { opacity: 0.1; }
+#map.trace .flow.thin.out { opacity: 1; stroke: var(--s1); stroke-width: 2; marker-end: url(#a0o); }
+#map.trace .flow.thin.in { opacity: 1; stroke: var(--s2); stroke-width: 2; marker-end: url(#a0i); }
+#map.trace .node.file { opacity: 0.3; transition: opacity 0.15s; }
+#map.trace .node.file.near, #map.trace .node.file.self { opacity: 1; }
+#map.trace .node.file.self .card.pill { stroke: var(--s1); stroke-width: 2.5; }
+/* 제목 옆 ? 설명 풍선 (풍선은 제목 왼쪽 끝 기준으로 펼쳐 폰에서도 화면 밖으로 안 나감) */
+#cm-title { position: relative; }
+.lede-help { align-self: flex-start; margin-left: -6px; }
+.lede-help button { all: unset; cursor: help; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: 0; }
+.lede-help button:hover, .lede-help button:focus-visible { color: var(--s1); border-color: var(--s1); }
+.lede-pop { position: absolute; left: 0; top: calc(100% + 8px); z-index: 25; width: min(560px, 100%); padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--paper); box-shadow: 0 10px 30px var(--shadow); font-size: 14px; font-weight: 500; line-height: 1.6; letter-spacing: 0; opacity: 0; visibility: hidden; transition: opacity 0.15s; }
+.lede-help:hover .lede-pop, .lede-help:focus-within .lede-pop { opacity: 1; visibility: visible; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="board">
+    <div class="head">
+      <div>
+        <h1 id="cm-title"></h1>
+        <p class="lede" id="cm-lede"></p>
+      </div>
+      <div class="meta" id="cm-meta"></div>
+    </div>
+    <!-- 편집 도구 줄은 제목 바로 아래 (사용자 요청) -->
+    <div class="toolrow" id="toolrow">
+      <div class="maptools" id="maptools">
+        <div class="annotools" role="toolbar" aria-label="표시 도구">
+          <button data-tool="select" title="고르기·옮기기 (V)" aria-label="고르기·옮기기 (V)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5l12 7.2-5.3 1.4 3 5.6-2.3 1.2-3-5.6L6.6 17z"/></svg></button>
+          <span class="sep" aria-hidden="true"></span>
+          <button data-tool="counter" title="번호 붙이기 (N)" aria-label="번호 붙이기 (N)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s-6.5-5.6-6.5-10.8a6.5 6.5 0 0 1 13 0c0 5.2-6.5 10.8-6.5 10.8z"/><path d="M10.8 8.4l1.7-1.1v6.2"/></svg></button><button data-tool="text" title="말풍선 (T)" aria-label="말풍선 (T)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16v11h-8.5L7 19.5v-4H4z"/><path d="M8 8.5h8M8 11.5h5"/></svg></button><button data-tool="label" title="글상자 (L)" aria-label="글상자 (L)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M8.5 10h7M12 10v5"/></svg></button><button data-tool="arrow" title="화살표 (A)" aria-label="화살표 (A)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L18 6"/><path d="M10 6h8v8"/></svg></button><button data-tool="shape" title="도형 (R)" aria-label="도형 (R)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="11" height="10" rx="1.5"/><circle cx="15.5" cy="14.5" r="5"/></svg></button><button data-tool="highlight" title="형광펜 (H)" aria-label="형광펜 (H)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3.5l5.5 5.5-7.5 7.5-5.5-5.5z"/><path d="M7.5 11l-2.5 5.5 2.5 2.5 5.5-2.5"/><rect x="3" y="19.5" width="18" height="2" rx="1" class="fillc" style="opacity:.45"/></svg></button>
+          <span class="sep" aria-hidden="true"></span>
+          <button data-tool="blur" title="흐리게 (B)" aria-label="흐리게 (B)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><rect x="4" y="4" width="8" height="8" rx="1" class="fillc" style="opacity:.55"/><rect x="12" y="12" width="8" height="8" rx="1" class="fillc" style="opacity:.3"/></svg></button><button data-tool="erase" title="지우개 (E)" aria-label="지우개 (E)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4.5l5 5-8.5 8.5H6.5L4 15.5z"/><path d="M9.5 9.5l5 5M12 20h8"/></svg></button><button data-tool="magnify" title="돋보기 (M)" aria-label="돋보기 (M)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.3 15.3L20.5 20.5M8 10.5h5M10.5 8v5"/></svg></button><button data-tool="spotlight" title="스포트라이트 (S)" aria-label="스포트라이트 (S)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.5h6l-1 4h-4z"/><path d="M10 7.5L4.5 19M14 7.5L19.5 19"/><ellipse cx="12" cy="19" rx="7.5" ry="2"/></svg></button>
+          <span class="sep" aria-hidden="true"></span>
+          <button id="fill-btn" class="paint-btn" title="채우기 색" aria-label="채우기 색"><i class="fill-chip"></i></button><button id="stroke-btn" class="paint-btn" title="선 색·두께" aria-label="선 색·두께"><i class="stroke-chip"></i></button>
+          <button id="anno-undo" title="되돌리기 (⌘Z)" aria-label="되돌리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5L5 10.5l4 4"/><path d="M5 10.5h9.5a4.5 4.5 0 0 1 0 9H11"/></svg></button>
+          <button id="anno-clear" title="고른 표시 지우기 · 아무것도 안 골랐으면 두 번 눌러 모두 지우기" aria-label="표시 지우기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg></button>
+        </div>
+        <div class="editbar" id="editbar" role="toolbar" aria-label="코드지도 편집" hidden>
+          <b>코드지도 편집</b>
+          <button id="edit-undo" title="되돌리기 (⌘Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5L5 10.5l4 4"/><path d="M5 10.5h9.5a4.5 4.5 0 0 1 0 9H11"/></svg><span>되돌리기</span></button>
+          <button id="edit-json" title="고친 지도 데이터를 JSON 파일로 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h7.5l4.5 4.5V21h-12z"/><path d="M14 3v4.5h4.5M12.5 11v6.5M9.8 15l2.7 2.7 2.7-2.7"/></svg><span>JSON 저장</span></button>
+          <button id="edit-reset" title="두 번 눌러 처음 지도로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/></svg><span>원래대로</span></button>
+          <span class="edit-check" id="edit-check" aria-live="polite"></span>
+          <button id="edit-done" class="done">편집 끝</button>
+        </div>
+        <div class="right-tools">
+          <div class="zoom" aria-label="확대·축소">
+            <button id="zoom-out" aria-label="축소">−</button>
+            <input id="zoom-range" type="range" min="20" max="200" step="5" value="100" aria-label="확대 비율">
+            <button id="zoom-in" aria-label="확대">+</button>
+            <output id="zoom-val" for="zoom-range">100%</output>
+            <button id="zoom-fit" class="fit">맞춤</button>
+          </div>
+          <div class="export">
+            <button id="cap-png" title="그림을 이미지로 복사하고 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5L9.5 5.5h5L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.3"/></svg><span>캡처</span></button>
+            <button id="cap-pdf" title="PDF로 저장"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h7.5l4.5 4.5V21h-12z"/><path d="M14 3v4.5h4.5M12.5 11v6.5M9.8 15l2.7 2.7 2.7-2.7"/></svg><span>PDF</span></button>
+          </div>
+        </div>
+      </div>
+      <p class="tool-help" id="tool-help"></p>
+    </div>
+    <div class="tools">
+      <div class="legend" id="legend" aria-label="단계"></div>
+      <span class="pending" id="cm-badge" hidden></span>
+      <div class="modes" role="tablist" aria-label="보는 방식">
+        <button id="m-one" role="tab" data-mode="one">한 장</button>
+        <button id="m-step" role="tab" data-mode="step">단계별 넘기기</button>
+        <button id="m-tall" role="tab" data-mode="tall">세로로 길게</button>
+      </div>
+      <button class="gear" id="edit-toggle" aria-pressed="false" title="코드지도 편집 (칸 옮기기·크기·글 고치기)" aria-label="코드지도 편집"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3h3.4l.5 2.4a7 7 0 0 1 1.9 1.1l2.3-.8 1.7 3-1.8 1.6a7 7 0 0 1 0 2.2l1.8 1.6-1.7 3-2.3-.8a7 7 0 0 1-1.9 1.1l-.5 2.4h-3.4l-.5-2.4a7 7 0 0 1-1.9-1.1l-2.3.8-1.7-3 1.8-1.6a7 7 0 0 1 0-2.2L3.9 8.7l1.7-3 2.3.8a7 7 0 0 1 1.9-1.1z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+    </div>
+    <div class="view-map">
+      <div class="stepbar" id="stepbar" hidden>
+        <button id="prev" aria-label="이전 단계">←</button>
+        <p id="stepcap" aria-live="polite"></p>
+        <button id="next" aria-label="다음 단계">→</button>
+      </div>
+      <div class="diagram-wrap">
+        <div class="diagram" id="diagram"><svg id="map" role="img"></svg></div>
+      </div>
+      <p class="hint" id="cm-hint"></p>
+    </div>
+    <div class="tall" id="tall" hidden></div>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <div class="paint-pop" id="paint-pop" role="dialog" aria-label="색 고르기" hidden></div>
+  </section>
+
+  <section class="spec" id="spec" aria-live="polite"></section>
+
+  <section class="all">
+    <h2>모든 칸</h2>
+    <ol id="index"></ol>
+  </section>
+</div>
+
+<script type="application/json" id="codemap-data">{"root":"hoho-playground","title":"호호 놀이터 코드지도","levels":{"hoho-playground":{"id":"hoho-playground","kind":"structure","title":"호호 놀이터 코드지도","lede":"개발 컴퓨터에서 만든 코드와 그림·소리가 인터넷을 거쳐 아이들 폰의 게임이 되기까지. 칸을 누르면 아래에 설명이 나옵니다.","meta":["기준 \u003cb>2026-11-23\u003c/b> · 커밋 \u003cb>4b6e000\u003c/b>","배포 주소는 공유본에서 가림"],"badge":"서버 저장소는 아직 만들기 전","hint":"흐르는 긴 선은 파일·화면이 가는 길, 흐르는 점선은 비밀번호와 기록이 오가는 길입니다. 선이 흐르는 쪽이 가는 방향입니다. 오른쪽 위 − + 와 막대로 크기를 바꾸고, 폰에서는 두 손가락으로 벌리거나 오므려도 됩니다.","storageKey":"hoho-map","fileName":"호호놀이터_코드지도","start":"family","view":{"w":1290,"h":820},"lanes":[{"y":0,"h":250,"name":"개발 컴퓨터","fill":"var(--lane-a)","ink":"var(--lane-a-ink)","tint":"var(--tint-violet)"},{"y":250,"h":240,"name":"인터넷","fill":"var(--lane-b)","ink":"var(--lane-b-ink)","tint":"var(--tint-blue)"},{"y":490,"h":330,"name":"사용자 기기","fill":"var(--lane-c)","ink":"var(--lane-c-ink)","tint":"var(--tint-green)"}],"groups":[{"id":"prep","x":322,"y":62,"w":958,"h":182,"step":1,"n":1,"label":"재료 만들기 · 한 번만","pillX":384,"pillW":196}],"decisions":[{"id":"who","cx":440,"cy":640,"r":64,"lines":["누구로","놀까?"]}],"nodes":[{"id":"folder","x":100,"y":93,"h":120,"icon":"folder","tint":"violet","lane":0,"title":"프로젝트 폴더","lines":["Claude Code가 코드 작성","테스트 42개 · 빌드 확인"],"mono":"아이들게임/","what":"모든 것이 모이는 곳입니다. Claude Code가 화면과 게임 코드, 서버 함수를 쓰고, 고친 뒤에는 테스트·린트·빌드로 확인합니다.","parts":["\u003ccode>src/\u003c/code> 화면과 게임 2종","\u003ccode>api/\u003c/code> · \u003ccode>server/\u003c/code> 서버 함수","\u003ccode>public/\u003c/code> 그림·소리 (완성본)","\u003ccode>tests/\u003c/code> 자동 테스트 42개"],"notes":["비밀 값은 \u003ccode>.env.local\u003c/code>에만 두고 GitHub에 올리지 않습니다.","아이들 실사 사진도 올리지 않습니다.","파란 동그라미를 누르면 게임 화면 코드(\u003ccode>src/\u003c/code>)의 파일 그래프로 들어갑니다."],"drill":"hoho-src-files"},{"id":"art","x":340,"y":100,"h":120,"icon":"image","tint":"violet","lane":0,"title":"캐릭터 그림","lines":["Codex로 그리고","webp로 줄임"],"mono":"prep-art.py","what":"실사 사진을 참고해 Codex(GPT 이미지)로 캐릭터 시트와 게임용 그림을 그립니다. 분홍 배경을 지우고 가벼운 webp로 바꿔 넣습니다.","parts":["하늘·바다·소리·별이: 서 있는 그림 + 점프 그림","몬스터 4마리: AR_Shooting 몽 시리즈 사본","대포·트로피·배경 그림"],"notes":["바꾸기 전 그림은 \u003ccode>art/archive/v1/\u003c/code>에 보관합니다.","몬스터는 이미 배경이 투명해 따로 변환합니다."]},{"id":"phonics","x":580,"y":100,"h":120,"icon":"wave","tint":"violet","lane":0,"title":"글자 소리","lines":["파닉스 47개 소리","귀로 듣고 직접 고름"],"mono":"audio/p/","what":"/k/, /æ/ 같은 글자 소리 47개입니다. 릴리 TV 영상에서 자른 클립과 Vox 후보를 비교 페이지에서 들어 보고 하나씩 골랐습니다.","parts":["비교 페이지: \u003ccode>scripts/make-phonics-compare.py\u003c/code>","완성본: \u003ccode>public/audio/p/*.mp3\u003c/code>"],"notes":["영상 클립은 가족만 쓰는 용도입니다. 사이트를 넓게 공개하면 다시 봐야 합니다."]},{"id":"tts","x":820,"y":100,"h":120,"icon":"speech","tint":"violet","lane":0,"title":"낱말·문장 소리","lines":["Google 음성으로","한 번 만들어 저장"],"mono":"make-tts.mjs","what":"cat, The cat is big. 같은 낱말과 문장 소리입니다. Google 음성 합성으로 미리 만들어 mp3로 넣어 둡니다. 게임 중에는 인터넷 음성 서비스를 부르지 않습니다.","parts":["\u003ccode>public/audio/w/\u003c/code> 낱말","\u003ccode>public/audio/s/\u003c/code> 문장"],"notes":["Google 키는 개발 컴퓨터 \u003ccode>.env.local\u003c/code>에만 있습니다.","파일이 없으면 폰의 영어 음성이 대신 읽습니다."]},{"id":"bgm","x":1060,"y":100,"h":120,"icon":"music","tint":"violet","lane":0,"title":"배경 노래","lines":["호호 브라더스","1절 → 2절 반복"],"mono":"audio/bgm/","what":"가족이 만든 하늘바다 노래입니다. 맞춤법 대포를 하는 동안 작게 반복해서 틀어 줍니다.","parts":["\u003ccode>hoho_1.mp3\u003c/code> → \u003ccode>hoho_2.mp3\u003c/code> → 다시 1절","음량 35%: 낱말 소리가 묻히지 않게"],"notes":["게임 화면의 🎵 버튼으로 끄고 켭니다. 이 선택은 폰에 기억됩니다."]},{"id":"github","x":100,"y":300,"h":120,"icon":"git","tint":"orange","lane":1,"title":"GitHub","lines":["비공개 저장소","main 브랜치"],"mono":"kids-games","what":"코드와 완성된 그림·소리를 올려 두는 곳입니다. main에 올리면(push) Vercel이 알아채고 바로 배포를 시작합니다.","parts":["비공개 저장소 \u003ccode>kids-games\u003c/code>","커밋 한 번 = 바뀐 내용 한 묶음"],"notes":["푸시가 곧 운영 배포입니다. 확인을 마친 것만 올립니다."]},{"id":"build","x":340,"y":300,"h":120,"icon":"build","tint":"blue","lane":1,"title":"Vercel 자동 빌드","lines":["푸시마다 새로 만들어","운영 주소에 바로 반영"],"mono":"npm run build","what":"GitHub에서 새 코드를 받아 TypeScript 검사와 Vite 빌드를 돌립니다. 결과물을 화면 파일과 서버 함수로 나눠 운영 주소에 올립니다.","parts":["\u003ccode>tsc -b\u003c/code> 타입 검사 → \u003ccode>vite build\u003c/code> → \u003ccode>dist/\u003c/code>","\u003ccode>api/*.js\u003c/code> → 서버 함수로 배포"],"notes":["빌드가 실패하면 이전 버전이 그대로 남습니다."]},{"id":"static","x":580,"y":300,"h":120,"icon":"window","tint":"blue","lane":1,"title":"화면 파일","lines":["HTML · JS · 그림 · 소리","누구나 받을 수 있음"],"mono":"dist/","what":"폰이 내려받아 실행하는 게임 그 자체입니다. 게임은 거의 모두 폰 안에서 돌아가고, 서버는 비밀번호와 기록 저장에만 씁니다.","parts":["React 화면 한 묶음 (약 85KB, 압축 기준)","그림 webp, 소리 mp3"],"notes":["공개 파일이라 아이 이름과 그림은 주소를 아는 사람 누구나 볼 수 있습니다."]},{"id":"api","x":820,"y":300,"h":120,"icon":"server","tint":"green","lane":1,"title":"서버 함수","lines":["/api/unlock 비밀번호","/api/progress 기록"],"mono":"FAMILY_PIN","what":"요청이 올 때만 잠깐 켜지는 작은 서버 프로그램 2개입니다. 비밀번호를 확인하고, 폰에서 온 기록을 서버 기록과 합칩니다.","parts":["\u003ccode>/api/unlock\u003c/code>: 비밀번호가 맞는지만 답함","\u003ccode>/api/progress\u003c/code>: 비밀번호 확인 → 기록 합치기 → 합친 결과 돌려줌","같은 곳에서 10번 틀리면 10분 막음"],"notes":["비밀번호와 저장소 열쇠는 Vercel 환경변수에만 있습니다.","두 폰이 동시에 저장하면 다시 읽고 합쳐서 씁니다.","파란 동그라미를 누르면 서버 함수 코드(\u003ccode>api/\u003c/code>·\u003ccode>server/\u003c/code>)의 파일 그래프로 들어갑니다."],"drill":"hoho-server-files"},{"id":"blob","x":1060,"y":300,"h":120,"icon":"db","tint":"pink","lane":1,"pending":true,"title":"서버 보관함","lines":["Vercel Blob (비공개)","아이마다 파일 하나"],"mono":"progress/*.json","what":"아이들 기록의 서버 사본입니다. 다른 폰에서 같은 아이를 고르면 여기서 기록을 받아 이어서 합니다.","parts":["\u003ccode>progress/haneul.json\u003c/code>, \u003ccode>bada\u003c/code>, \u003ccode>sori\u003c/code>, \u003ccode>byeol\u003c/code>","파닉스 진도, 카드, 사이트워드, 명예의 전당"],"notes":["아직 저장소를 만들기 전입니다. Vercel 대시보드에서 만들기 전까지 기록은 각 폰에만 저장됩니다."]},{"id":"home","x":100,"y":590,"h":100,"icon":"phone","tint":"green","lane":2,"title":"누가 놀까요?","lines":["주소로 들어가면","캐릭터부터 고름"],"mono":".vercel.app","what":"폰 브라우저로 주소에 들어가면 첫 화면에서 캐릭터를 고릅니다. 고르기 전에는 게임 버튼이 잠겨 있습니다.","parts":["위 줄: 몬스터 4마리 (지인용)","아래 줄: 하늘·바다·소리·별이 (🔒)"],"notes":["새로고침하면 다시 아무도 고르지 않은 상태로 돌아갑니다."]},{"id":"family","x":580,"y":518,"h":104,"icon":"lock","tint":"green","lane":2,"title":"아이들 캐릭터","lines":["누를 때마다 비밀번호","맞으면 기록 불러옴"],"mono":"4명","what":"하늘·바다·소리·별이를 누르면 비밀번호를 묻습니다. 맞으면 서버 기록을 받아 이 폰 기록과 합친 뒤 게임을 엽니다.","parts":["비밀번호는 서버 함수가 확인 (폰에는 정답이 없음)","맞은 비밀번호는 화면을 닫을 때까지 메모리에만"],"notes":["몬스터를 고르면 메모리의 비밀번호도 지웁니다.","지인에게 폰을 건넬 때는 몬스터를 눌러 두세요."]},{"id":"monster","x":580,"y":662,"h":104,"icon":"monster","tint":"green","lane":2,"title":"몬스터 친구","lines":["비밀번호 없이 바로","모든 단계 열림"],"mono":"까꿍·보들·말랑·외뿔","what":"지인이 해 볼 수 있는 캐릭터 4마리입니다. 파닉스 15화가 모두 열려 있어 아무 단계나 고릅니다.","parts":["까꿍몽(초록) · 보들몽(분홍) · 말랑몽(파랑) · 외뿔몽(보라)","대포 도우미도 몬스터끼리만"],"notes":["기록은 메모리에만 있고 새로고침하거나 캐릭터를 바꾸면 사라집니다."]},{"id":"games","x":820,"y":566,"h":148,"icon":"game","tint":"blue","lane":2,"title":"게임 2종","lines":[{"t":"맞춤법 대포","strong":true},"떨어지는 낱말을 쳐서 펑",{"t":"파닉스 + 사이트워드","strong":true},"5레벨 × 3화, 카드 모으기"],"mono":"","what":"두 게임 모두 폰 안에서 돌아갑니다. 소리는 미리 만든 mp3를 틀고, 점수와 진도만 기록으로 남깁니다.","parts":["맞춤법 대포: 도우미 고르기, 갈수록 빨라짐, 콤보, 명예의 전당 상위 5개","파닉스: 글자 소리 → 낱말 → 문장, 화를 마치면 카드"],"notes":["기록을 남기는 순간: 대포 명예의 전당에 들었을 때, 파닉스 한 화를 마쳤을 때"]},{"id":"local","x":1060,"y":590,"h":100,"icon":"drive","tint":"pink","lane":2,"title":"폰 저장소","lines":["이 폰의 작업 사본","끊겨도 일단 저장"],"mono":"localStorage","what":"게임은 언제나 폰에 먼저 저장합니다. 그다음 서버 함수로 보내 서버 기록과 합치고, 합친 결과를 다시 폰에 씁니다.","parts":["\u003ccode>kids-game:haneul\u003c/code> 같은 아이별 칸","인터넷이 끊기면 폰에만 두고 다음 저장 때 합침"],"notes":["합칠 때 지우는 것은 없습니다. 진도는 더 간 쪽, 카드는 둘 다, 명예의 전당은 합쳐서 상위 5개."]}],"edges":[{"d":"M322 160 H302","step":1,"pillOnly":true},{"d":"M200 210 V298","step":2,"label":"git push","lx":200,"ly":254,"n":2},{"d":"M300 360 H338","step":3},{"d":"M540 360 H578","step":3,"label":"자동 배포","lx":560,"ly":274,"n":3,"labelOnly":true},{"d":"M440 300 V276 H920 V298","step":3},{"d":"M680 420 V452 H200 V588","step":4,"label":"폰으로 접속","lx":440,"ly":452,"n":4},{"d":"M300 640 H374","step":4},{"d":"M440 574 V570 H578","step":2,"label":"가족","lx":506,"ly":546,"yes":true},{"d":"M440 706 V714 H578","step":2,"label":"지인","lx":506,"ly":738,"yes":true},{"d":"M680 518 V470 H900 V422","step":5,"dash":true,"label":"비밀번호 확인","lx":790,"ly":470,"n":5},{"d":"M780 570 H800 V606 H818","step":4},{"d":"M780 714 H800 V676 H818","step":4},{"d":"M1020 640 H1058","step":6},{"d":"M1160 588 V470 H962 V422","step":6,"dash":true,"both":true,"label":"기록 합치기","lx":1060,"ly":470,"n":6},{"d":"M1020 360 H1058","step":6,"dash":true,"both":true}],"steps":[{"n":1,"title":"재료 만들기","cap":"그림과 소리를 한 번 만들어 프로젝트 폴더의 public/에 넣습니다.","nodes":["art","phonics","tts","bgm","folder"],"edges":[0],"extra":["prep"]},{"n":2,"title":"올리기","cap":"확인을 마친 코드를 GitHub main에 올립니다(git push).","nodes":["folder","github"],"edges":[1]},{"n":3,"title":"자동 배포","cap":"Vercel이 알아채고 빌드해서 화면 파일과 서버 함수를 운영 주소에 올립니다.","nodes":["github","build","static","api"],"edges":[2,3,4]},{"n":4,"title":"폰으로 접속","cap":"폰이 주소로 들어와 캐릭터를 고르고 게임을 합니다. 몬스터는 바로, 아이들은 비밀번호 뒤에.","nodes":["static","home","family","monster","games"],"edges":[5,6,7,8,10,11],"extra":["who"]},{"n":5,"title":"비밀번호 확인","cap":"아이들 캐릭터를 누르면 서버 함수가 비밀번호를 확인합니다. 정답은 서버에만 있습니다.","nodes":["family","api"],"edges":[9]},{"n":6,"title":"기록 합치기","cap":"기록은 폰에 먼저 저장하고, 서버 함수가 서버 보관함과 합쳐 다시 돌려줍니다.","nodes":["games","local","api","blob"],"edges":[12,13,14]}]},"hoho-src-files":{"id":"hoho-src-files","kind":"graph","title":"호호 놀이터 게임 화면 코드","crumb":"게임 화면 코드","lede":"src 안의 파일이 서로 어떻게 불러 쓰는지 코드에서 자동으로 뽑은 그림입니다. 파일에 마우스를 올리거나 눌러 보세요.","meta":["기준 \u003cb>2026-11-23\u003c/b> · 커밋 \u003cb>4b6e000\u003c/b>","파일 \u003cb>35\u003c/b>개 · 연결 \u003cb>113\u003c/b>개"],"hint":"파란 선 = 고른 파일이 불러 쓰는 것 · 주황 선 = 고른 파일을 불러 쓰는 것 · 빨간 선 = 서로 불러 씀 · 주황 점 = 커밋 안 한 변경 · 코드에서 자동으로 뽑음(동적 불러오기는 빠질 수 있음)","heads":["파일","연결","알아둘 점"],"laneLabels":"top","storageKey":"codemap:hoho-src-files","fileName":"src_파일그래프","start":"f34","view":{"w":1703,"h":684},"lanes":[{"y":0,"h":58,"name":"(바로 안)","fill":"var(--lane-a)","ink":"var(--lane-a-ink)","tint":"var(--tint-violet)"},{"y":58,"h":100,"name":"components/","fill":"var(--lane-b)","ink":"var(--lane-b-ink)","tint":"var(--tint-blue)"},{"y":158,"h":100,"name":"data/","fill":"var(--lane-c)","ink":"var(--lane-c-ink)","tint":"var(--tint-green)"},{"y":258,"h":226,"name":"games/","fill":"var(--lane-a)","ink":"var(--lane-a-ink)","tint":"var(--tint-violet)"},{"y":484,"h":142,"name":"lib/","fill":"var(--lane-b)","ink":"var(--lane-b-ink)","tint":"var(--tint-blue)"},{"y":626,"h":58,"name":"바깥","fill":"var(--bg)","ink":"var(--warn-ink)","tint":"var(--tint-orange)"}],"nodes":[{"id":"f0","file":true,"x":320,"y":14,"w":84,"h":30,"lane":0,"icon":"folder","tint":"violet","title":"App.tsx","lines":[],"what":"\u003ccode>src/App.tsx\u003c/code> · 25줄","parts":["불러 씀 → \u003ccode>Home.tsx\u003c/code>","불러 씀 → \u003ccode>SpellingGame.tsx\u003c/code>","불러 씀 → \u003ccode>PhonicsGame.tsx\u003c/code>","불러 씀 → \u003ccode>storage.ts\u003c/code>","불러 씀 → \u003ccode>sync.ts\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>Home.tsx\u003c/code>","나를 씀 ← \u003ccode>main.tsx\u003c/code>"],"notes":["서로 불러 쓰는 고리 안에 있어요(빨간 선). 한쪽으로만 불러 쓰게 정리하면 고치기 쉬워져요.","코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."],"cycle":true},{"id":"f1","file":true,"x":870,"y":72,"w":104,"h":30,"lane":1,"icon":"folder","tint":"blue","title":"Hearts.tsx","lines":[],"what":"\u003ccode>src/components/Hearts.tsx\u003c/code> · 12줄","parts":["나를 씀 ← \u003ccode>SpellingField.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f2","file":true,"x":317,"y":93,"w":90,"h":30,"lane":1,"icon":"folder","tint":"blue","title":"Home.tsx","lines":[],"what":"\u003ccode>src/components/Home.tsx\u003c/code> · 68줄","parts":["불러 씀 → \u003ccode>App.tsx\u003c/code>","불러 씀 → \u003ccode>audio.ts\u003c/code>","불러 씀 → \u003ccode>storage.ts\u003c/code>","불러 씀 → \u003ccode>PinDialog.tsx\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>App.tsx\u003c/code>"],"notes":["서로 불러 쓰는 고리 안에 있어요(빨간 선). 한쪽으로만 불러 쓰게 정리하면 고치기 쉬워져요.","코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."],"cycle":true},{"id":"f3","file":true,"x":851,"y":114,"w":142,"h":30,"lane":1,"icon":"folder","tint":"blue","title":"MusicToggle.tsx","lines":[],"what":"\u003ccode>src/components/MusicToggle.tsx\u003c/code> · 21줄","parts":["불러 씀 → \u003ccode>bgm.ts\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>SpellingField.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f4","file":true,"x":458,"y":93,"w":127,"h":30,"lane":1,"icon":"folder","tint":"blue","title":"PinDialog.tsx","lines":[],"what":"\u003ccode>src/components/PinDialog.tsx\u003c/code> · 93줄","parts":["불러 씀 → \u003ccode>storage.ts\u003c/code>","불러 씀 → \u003ccode>sync.ts\u003c/code>","불러 씀 → \u003ccode>unlock.ts\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>Home.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f5","file":true,"x":1574,"y":14,"w":97,"h":30,"lane":0,"icon":"folder","tint":"violet","title":"config.ts","lines":[],"what":"\u003ccode>src/config.ts\u003c/code> · 34줄","parts":["나를 씀 ← \u003ccode>course.ts\u003c/code>","나를 씀 ← \u003ccode>EpisodePlayer.tsx\u003c/code>","나를 씀 ← \u003ccode>PhonicsGame.tsx\u003c/code>","나를 씀 ← \u003ccode>PhonicsRound.tsx\u003c/code>","나를 씀 ← \u003ccode>SentenceRound.tsx\u003c/code>","나를 씀 ← \u003ccode>SightRound.tsx\u003c/code>","나를 씀 ← \u003ccode>SpellingField.tsx\u003c/code>","나를 씀 ← \u003ccode>cards.ts\u003c/code>","나를 씀 ← \u003ccode>mic.ts\u003c/code>","나를 씀 ← \u003ccode>sync.ts\u003c/code>","나를 씀 ← \u003ccode>unlock.ts\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f6","file":true,"x":1430,"y":172,"w":97,"h":30,"lane":2,"icon":"folder","tint":"green","title":"course.ts","lines":[],"what":"\u003ccode>src/data/course.ts\u003c/code> · 62줄","parts":["불러 씀 → \u003ccode>config.ts\u003c/code>","나를 씀 ← \u003ccode>CardAlbum.tsx\u003c/code>","나를 씀 ← \u003ccode>EpisodePlayer.tsx\u003c/code>","나를 씀 ← \u003ccode>PhonicsGame.tsx\u003c/code>","나를 씀 ← \u003ccode>PhonicsRound.tsx\u003c/code>","나를 씀 ← \u003ccode>SightRound.tsx\u003c/code>","나를 씀 ← \u003ccode>cards.ts\u003c/code>","나를 씀 ← \u003ccode>logic.test.ts\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f7","file":true,"x":1267,"y":193,"w":104,"h":30,"lane":2,"icon":"folder","tint":"green","title":"letters.ts","lines":[],"what":"\u003ccode>src/data/letters.ts\u003c/code> · 43줄","parts":["나를 씀 ← \u003ccode>EpisodePlayer.tsx\u003c/code>","나를 씀 ← \u003ccode>PhonicsRound.tsx\u003c/code>","나를 씀 ← \u003ccode>SightRound.tsx\u003c/code>","나를 씀 ← \u003ccode>useSpellingLoop.ts\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f8","file":true,"x":1422,"y":214,"w":112,"h":30,"lane":2,"icon":"folder","tint":"green","title":"spelling.ts","lines":[],"what":"\u003ccode>src/data/spelling.ts\u003c/code> · 66줄","parts":["나를 씀 ← \u003ccode>HallOfFame.tsx\u003c/code>","나를 씀 ← \u003ccode>SpellingField.tsx\u003c/code>","나를 씀 ← \u003ccode>SpellingGame.tsx\u003c/code>","나를 씀 ← \u003ccode>useSpellingLoop.ts\u003c/code>","나를 씀 ← \u003ccode>difficulty.ts\u003c/code>","나를 씀 ← \u003ccode>storage.ts\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f9","file":true,"x":1088,"y":377,"w":90,"h":30,"lane":3,"icon":"folder","tint":"violet","title":"Card.tsx","lines":[],"what":"\u003ccode>src/games/phonics/Card.tsx\u003c/code> · 34줄","parts":["불러 씀 → \u003ccode>cards.ts\u003c/code>","불러 씀 → \u003ccode>audio.ts\u003c/code>","나를 씀 ← \u003ccode>CardAlbum.tsx\u003c/code>","나를 씀 ← \u003ccode>CardReveal.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f10","file":true,"x":651,"y":356,"w":127,"h":30,"lane":3,"icon":"folder","tint":"violet","title":"CardAlbum.tsx","lines":[],"what":"\u003ccode>src/games/phonics/CardAlbum.tsx\u003c/code> · 54줄","parts":["불러 씀 → \u003ccode>cards.ts\u003c/code>","불러 씀 → \u003ccode>course.ts\u003c/code>","불러 씀 → \u003ccode>storage.ts\u003c/code>","불러 씀 → \u003ccode>Card.tsx\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>PhonicsGame.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f11","file":true,"x":855,"y":398,"w":134,"h":30,"lane":3,"icon":"folder","tint":"violet","title":"CardReveal.tsx","lines":[],"what":"\u003ccode>src/games/phonics/CardReveal.tsx\u003c/code> · 32줄","parts":["불러 씀 → \u003ccode>audio.ts\u003c/code>","불러 씀 → \u003ccode>Card.tsx\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>EpisodePlayer.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f12","file":true,"x":636,"y":272,"w":156,"h":30,"lane":3,"icon":"folder","tint":"violet","title":"EpisodePlayer.tsx","lines":[],"what":"\u003ccode>src/games/phonics/EpisodePlayer.tsx\u003c/code> · 88줄","parts":["불러 씀 → \u003ccode>course.ts\u003c/code>","불러 씀 → \u003ccode>config.ts\u003c/code>","불러 씀 → \u003ccode>audio.ts\u003c/code>","불러 씀 → \u003ccode>letters.ts\u003c/code>","불러 씀 → \u003ccode>PhonicsRound.tsx\u003c/code>","불러 씀 → \u003ccode>SightRound.tsx\u003c/code>","불러 씀 → \u003ccode>SentenceRound.tsx\u003c/code>","불러 씀 → \u003ccode>CardReveal.tsx\u003c/code>","불러 씀 → \u003ccode>cards.ts\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>PhonicsGame.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f13","file":true,"x":451,"y":335,"w":142,"h":30,"lane":3,"icon":"folder","tint":"violet","title":"PhonicsGame.tsx","lines":[],"what":"\u003ccode>src/games/phonics/PhonicsGame.tsx\u003c/code> · 85줄","parts":["불러 씀 → \u003ccode>course.ts\u003c/code>","불러 씀 → \u003ccode>config.ts\u003c/code>","불러 씀 → \u003ccode>storage.ts\u003c/code>","불러 씀 → \u003ccode>EpisodePlayer.tsx\u003c/code>","불러 씀 → \u003ccode>CardAlbum.tsx\u003c/code>","불러 씀 → \u003ccode>cards.ts\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>App.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f14","file":true,"x":847,"y":272,"w":149,"h":30,"lane":3,"icon":"folder","tint":"violet","title":"PhonicsRound.tsx","lines":[],"what":"\u003ccode>src/games/phonics/PhonicsRound.tsx\u003c/code> · 86줄","parts":["불러 씀 → \u003ccode>course.ts\u003c/code>","불러 씀 → \u003ccode>letters.ts\u003c/code>","불러 씀 → \u003ccode>config.ts\u003c/code>","불러 씀 → \u003ccode>audio.ts\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>EpisodePlayer.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f15","file":true,"x":844,"y":356,"w":156,"h":30,"lane":3,"icon":"folder","tint":"violet","title":"SentenceRound.tsx","lines":[],"what":"\u003ccode>src/games/phonics/SentenceRound.tsx\u003c/code> · 75줄","parts":["불러 씀 → \u003ccode>config.ts\u003c/code>","불러 씀 → \u003ccode>audio.ts\u003c/code>","불러 씀 → \u003ccode>mic.ts\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>EpisodePlayer.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f16","file":true,"x":855,"y":314,"w":134,"h":30,"lane":3,"icon":"folder","tint":"violet","title":"SightRound.tsx","lines":[],"what":"\u003ccode>src/games/phonics/SightRound.tsx\u003c/code> · 119줄","parts":["불러 씀 → \u003ccode>course.ts\u003c/code>","불러 씀 → \u003ccode>letters.ts\u003c/code>","불러 씀 → \u003ccode>config.ts\u003c/code>","불러 씀 → \u003ccode>audio.ts\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>EpisodePlayer.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f17","file":true,"x":880,"y":440,"w":84,"h":30,"lane":3,"icon":"folder","tint":"violet","title":"Fx.tsx","lines":[],"what":"\u003ccode>src/games/spelling/Fx.tsx\u003c/code> · 62줄","parts":["불러 씀 → \u003ccode>useSpellingLoop.ts\u003c/code>","불러 씀 → \u003ccode>difficulty.ts\u003c/code>","불러 씀 → \u003ccode>audio.ts\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>SpellingField.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f18","file":true,"x":647,"y":398,"w":134,"h":30,"lane":3,"icon":"folder","tint":"violet","title":"HallOfFame.tsx","lines":[],"what":"\u003ccode>src/games/spelling/HallOfFame.tsx\u003c/code> · 45줄","parts":["불러 씀 → \u003ccode>spelling.ts\u003c/code>","불러 씀 → \u003ccode>records.ts\u003c/code>","불러 씀 → \u003ccode>storage.ts\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>SpellingGame.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f19","file":true,"x":647,"y":440,"w":134,"h":30,"lane":3,"icon":"folder","tint":"violet","title":"HelperPick.tsx","lines":[],"what":"\u003ccode>src/games/spelling/HelperPick.tsx\u003c/code> · 41줄","parts":["불러 씀 → \u003ccode>storage.ts\u003c/code>","불러 씀 → \u003ccode>audio.ts\u003c/code>","나를 씀 ← \u003ccode>SpellingGame.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f20","file":true,"x":636,"y":314,"w":156,"h":30,"lane":3,"icon":"folder","tint":"violet","title":"SpellingField.tsx","lines":[],"what":"\u003ccode>src/games/spelling/SpellingField.tsx\u003c/code> · 154줄","parts":["불러 씀 → \u003ccode>spelling.ts\u003c/code>","불러 씀 → \u003ccode>storage.ts\u003c/code>","불러 씀 → \u003ccode>useViewportHeight.ts\u003c/code>","불러 씀 → \u003ccode>useSpellingLoop.ts\u003c/code>","불러 씀 → \u003ccode>Hearts.tsx\u003c/code>","불러 씀 → \u003ccode>Fx.tsx\u003c/code>","불러 씀 → \u003ccode>audio.ts\u003c/code>","불러 씀 → \u003ccode>bgm.ts\u003c/code>","불러 씀 → \u003ccode>config.ts\u003c/code>","불러 씀 → \u003ccode>MusicToggle.tsx\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>SpellingGame.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f21","file":true,"x":447,"y":377,"w":149,"h":30,"lane":3,"icon":"folder","tint":"violet","title":"SpellingGame.tsx","lines":[],"what":"\u003ccode>src/games/spelling/SpellingGame.tsx\u003c/code> · 88줄","parts":["불러 씀 → \u003ccode>spelling.ts\u003c/code>","불러 씀 → \u003ccode>storage.ts\u003c/code>","불러 씀 → \u003ccode>records.ts\u003c/code>","불러 씀 → \u003ccode>SpellingField.tsx\u003c/code>","불러 씀 → \u003ccode>HallOfFame.tsx\u003c/code>","불러 씀 → \u003ccode>HelperPick.tsx\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>App.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f22","file":true,"x":1051,"y":335,"w":164,"h":30,"lane":3,"icon":"folder","tint":"violet","title":"useSpellingLoop.ts","lines":[],"what":"\u003ccode>src/games/spelling/useSpellingLoop.ts\u003c/code> · 151줄","parts":["불러 씀 → \u003ccode>spelling.ts\u003c/code>","불러 씀 → \u003ccode>letters.ts\u003c/code>","불러 씀 → \u003ccode>audio.ts\u003c/code>","불러 씀 → \u003ccode>difficulty.ts\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>Fx.tsx\u003c/code>","나를 씀 ← \u003ccode>SpellingField.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f23","file":true,"x":1274,"y":582,"w":90,"h":30,"lane":4,"icon":"folder","tint":"blue","title":"audio.ts","lines":[],"what":"\u003ccode>src/lib/audio.ts\u003c/code> · 117줄","parts":["나를 씀 ← \u003ccode>Home.tsx\u003c/code>","나를 씀 ← \u003ccode>Card.tsx\u003c/code>","나를 씀 ← \u003ccode>CardReveal.tsx\u003c/code>","나를 씀 ← \u003ccode>EpisodePlayer.tsx\u003c/code>","나를 씀 ← \u003ccode>PhonicsRound.tsx\u003c/code>","나를 씀 ← \u003ccode>SentenceRound.tsx\u003c/code>","나를 씀 ← \u003ccode>SightRound.tsx\u003c/code>","나를 씀 ← \u003ccode>Fx.tsx\u003c/code>","나를 씀 ← \u003ccode>HelperPick.tsx\u003c/code>","나를 씀 ← \u003ccode>SpellingField.tsx\u003c/code>","나를 씀 ← \u003ccode>useSpellingLoop.ts\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f24","file":true,"x":1091,"y":540,"w":84,"h":30,"lane":4,"icon":"folder","tint":"blue","title":"bgm.ts","lines":[],"what":"\u003ccode>src/lib/bgm.ts\u003c/code> · 57줄","parts":["나를 씀 ← \u003ccode>MusicToggle.tsx\u003c/code>","나를 씀 ← \u003ccode>SpellingField.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f25","file":true,"x":1274,"y":498,"w":90,"h":30,"lane":4,"icon":"folder","tint":"blue","title":"cards.ts","lines":[],"what":"\u003ccode>src/lib/cards.ts\u003c/code> · 62줄","parts":["불러 씀 → \u003ccode>course.ts\u003c/code>","불러 씀 → \u003ccode>config.ts\u003c/code>","나를 씀 ← \u003ccode>Card.tsx\u003c/code>","나를 씀 ← \u003ccode>CardAlbum.tsx\u003c/code>","나를 씀 ← \u003ccode>EpisodePlayer.tsx\u003c/code>","나를 씀 ← \u003ccode>PhonicsGame.tsx\u003c/code>","나를 씀 ← \u003ccode>logic.test.ts\u003c/code>","나를 씀 ← \u003ccode>storage.ts\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f26","file":true,"x":1255,"y":540,"w":127,"h":30,"lane":4,"icon":"folder","tint":"blue","title":"difficulty.ts","lines":[],"what":"\u003ccode>src/lib/difficulty.ts\u003c/code> · 18줄","parts":["불러 씀 → \u003ccode>spelling.ts\u003c/code>","나를 씀 ← \u003ccode>Fx.tsx\u003c/code>","나를 씀 ← \u003ccode>useSpellingLoop.ts\u003c/code>","나를 씀 ← \u003ccode>logic.test.ts\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f27","file":true,"x":150,"y":540,"w":127,"h":30,"lane":4,"icon":"folder","tint":"blue","title":"logic.test.ts","lines":[],"what":"\u003ccode>src/lib/logic.test.ts\u003c/code> · 145줄","parts":["불러 씀 → \u003ccode>difficulty.ts\u003c/code>","불러 씀 → \u003ccode>records.ts\u003c/code>","불러 씀 → \u003ccode>cards.ts\u003c/code>","불러 씀 → \u003ccode>storage.ts\u003c/code>","불러 씀 → \u003ccode>course.ts\u003c/code>","불러 씀 → \u003ccode>vitest\u003c/code>"],"notes":["입구 파일: 이 폴더 안에서는 아무도 불러 쓰지 않아요. 페이지·API 진입점이거나 안 쓰는 파일일 수 있어요.","코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f28","file":true,"x":1091,"y":498,"w":84,"h":30,"lane":4,"icon":"folder","tint":"blue","title":"mic.ts","lines":[],"what":"\u003ccode>src/lib/mic.ts\u003c/code> · 67줄","parts":["불러 씀 → \u003ccode>config.ts\u003c/code>","나를 씀 ← \u003ccode>SentenceRound.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f29","file":true,"x":1081,"y":582,"w":104,"h":30,"lane":4,"icon":"folder","tint":"blue","title":"records.ts","lines":[],"what":"\u003ccode>src/lib/records.ts\u003c/code> · 19줄","parts":["나를 씀 ← \u003ccode>HallOfFame.tsx\u003c/code>","나를 씀 ← \u003ccode>SpellingGame.tsx\u003c/code>","나를 씀 ← \u003ccode>logic.test.ts\u003c/code>","나를 씀 ← \u003ccode>storage.ts\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f30","file":true,"x":870,"y":540,"w":104,"h":30,"lane":4,"icon":"folder","tint":"blue","title":"storage.ts","lines":[],"what":"\u003ccode>src/lib/storage.ts\u003c/code> · 119줄","parts":["불러 씀 → \u003ccode>spelling.ts\u003c/code>","불러 씀 → \u003ccode>records.ts\u003c/code>","불러 씀 → \u003ccode>cards.ts\u003c/code>","불러 씀 → \u003ccode>sync.ts\u003c/code>","나를 씀 ← \u003ccode>App.tsx\u003c/code>","나를 씀 ← \u003ccode>Home.tsx\u003c/code>","나를 씀 ← \u003ccode>PinDialog.tsx\u003c/code>","나를 씀 ← \u003ccode>CardAlbum.tsx\u003c/code>","나를 씀 ← \u003ccode>PhonicsGame.tsx\u003c/code>","나를 씀 ← \u003ccode>HallOfFame.tsx\u003c/code>","나를 씀 ← \u003ccode>HelperPick.tsx\u003c/code>","나를 씀 ← \u003ccode>SpellingField.tsx\u003c/code>","나를 씀 ← \u003ccode>SpellingGame.tsx\u003c/code>","나를 씀 ← \u003ccode>logic.test.ts\u003c/code>","나를 씀 ← \u003ccode>sync.ts\u003c/code>"],"notes":["서로 불러 쓰는 고리 안에 있어요(빨간 선). 한쪽으로만 불러 쓰게 정리하면 고치기 쉬워져요.","코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."],"cycle":true},{"id":"f31","file":true,"x":880,"y":498,"w":84,"h":30,"lane":4,"icon":"folder","tint":"blue","title":"sync.ts","lines":[],"what":"\u003ccode>src/lib/sync.ts\u003c/code> · 66줄","parts":["불러 씀 → \u003ccode>config.ts\u003c/code>","불러 씀 → \u003ccode>storage.ts\u003c/code>","나를 씀 ← \u003ccode>App.tsx\u003c/code>","나를 씀 ← \u003ccode>PinDialog.tsx\u003c/code>","나를 씀 ← \u003ccode>storage.ts\u003c/code>"],"notes":["서로 불러 쓰는 고리 안에 있어요(빨간 선). 한쪽으로만 불러 쓰게 정리하면 고치기 쉬워져요.","코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."],"cycle":true},{"id":"f32","file":true,"x":666,"y":540,"w":97,"h":30,"lane":4,"icon":"folder","tint":"blue","title":"unlock.ts","lines":[],"what":"\u003ccode>src/lib/unlock.ts\u003c/code> · 32줄","parts":["불러 씀 → \u003ccode>config.ts\u003c/code>","나를 씀 ← \u003ccode>PinDialog.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f33","file":true,"x":832,"y":582,"w":179,"h":30,"lane":4,"icon":"folder","tint":"blue","title":"useViewportHeight.ts","lines":[],"what":"\u003ccode>src/lib/useViewportHeight.ts\u003c/code> · 22줄","parts":["불러 씀 → \u003ccode>react\u003c/code>","나를 씀 ← \u003ccode>SpellingField.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f34","file":true,"x":169,"y":14,"w":90,"h":30,"lane":0,"icon":"folder","tint":"violet","title":"main.tsx","lines":[],"what":"\u003ccode>src/main.tsx\u003c/code> · 16줄","parts":["불러 씀 → \u003ccode>App.tsx\u003c/code>","불러 씀 → \u003ccode>react\u003c/code>","불러 씀 → \u003ccode>react-dom\u003c/code>"],"notes":["입구 파일: 이 폴더 안에서는 아무도 불러 쓰지 않아요. 페이지·API 진입점이거나 안 쓰는 파일일 수 있어요.","코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f35","file":true,"x":150,"y":640,"w":84,"h":30,"lane":5,"icon":"folder","tint":"orange","title":"react","lines":[],"what":"외부 패키지 \u003ccode>react\u003c/code>","parts":["나를 씀 ← \u003ccode>App.tsx\u003c/code>","나를 씀 ← \u003ccode>Home.tsx\u003c/code>","나를 씀 ← \u003ccode>MusicToggle.tsx\u003c/code>","나를 씀 ← \u003ccode>PinDialog.tsx\u003c/code>","나를 씀 ← \u003ccode>CardAlbum.tsx\u003c/code>","나를 씀 ← \u003ccode>CardReveal.tsx\u003c/code>","나를 씀 ← \u003ccode>EpisodePlayer.tsx\u003c/code>","나를 씀 ← \u003ccode>PhonicsGame.tsx\u003c/code>","나를 씀 ← \u003ccode>PhonicsRound.tsx\u003c/code>","나를 씀 ← \u003ccode>SentenceRound.tsx\u003c/code>","나를 씀 ← \u003ccode>SightRound.tsx\u003c/code>","나를 씀 ← \u003ccode>Fx.tsx\u003c/code>","나를 씀 ← \u003ccode>HallOfFame.tsx\u003c/code>","나를 씀 ← \u003ccode>SpellingField.tsx\u003c/code>","나를 씀 ← \u003ccode>SpellingGame.tsx\u003c/code>","나를 씀 ← \u003ccode>useSpellingLoop.ts\u003c/code>","나를 씀 ← \u003ccode>useViewportHeight.ts\u003c/code>","나를 씀 ← \u003ccode>main.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."],"outside":true},{"id":"f36","file":true,"x":254,"y":640,"w":84,"h":30,"lane":5,"icon":"folder","tint":"orange","title":"vitest","lines":[],"what":"외부 패키지 \u003ccode>vitest\u003c/code>","parts":["나를 씀 ← \u003ccode>logic.test.ts\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."],"outside":true},{"id":"f37","file":true,"x":358,"y":640,"w":97,"h":30,"lane":5,"icon":"folder","tint":"orange","title":"react-dom","lines":[],"what":"외부 패키지 \u003ccode>react-dom\u003c/code>","parts":["나를 씀 ← \u003ccode>main.tsx\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."],"outside":true}],"edges":[{"d":"M404 29 C437 29 437 108 409 108","step":6,"thin":true,"from":"f0","to":"f2","cycle":true},{"d":"M404 29 C432 29 419 392 445 392","step":1,"thin":true,"from":"f0","to":"f21"},{"d":"M404 29 C432 29 423 350 449 350","step":1,"thin":true,"from":"f0","to":"f13"},{"d":"M404 29 C637 29 637 555 868 555","step":1,"thin":true,"from":"f0","to":"f30"},{"d":"M404 29 C642 29 642 513 878 513","step":1,"thin":true,"from":"f0","to":"f31"},{"d":"M407 108 C461 108 461 29 406 29","step":6,"thin":true,"from":"f2","to":"f0","cycle":true},{"d":"M407 108 C840.5 108 840.5 597 1272 597","step":1,"thin":true,"from":"f2","to":"f23"},{"d":"M407 108 C638.5 108 638.5 555 868 555","step":1,"thin":true,"from":"f2","to":"f30"},{"d":"M407 108 C435 108 430 108 456 108","step":1,"thin":true,"from":"f2","to":"f4"},{"d":"M993 129 C1042 129 1042 555 1089 555","step":1,"thin":true,"from":"f3","to":"f24"},{"d":"M585 108 C727.5 108 727.5 555 868 555","step":1,"thin":true,"from":"f4","to":"f30"},{"d":"M585 108 C732.5 108 732.5 513 878 513","step":1,"thin":true,"from":"f4","to":"f31"},{"d":"M585 108 C625.5 108 625.5 555 664 555","step":1,"thin":true,"from":"f4","to":"f32"},{"d":"M1527 187 C1555 187 1546 29 1572 29","step":1,"thin":true,"from":"f6","to":"f5"},{"d":"M1178 392 C1226 392 1226 513 1272 513","step":1,"thin":true,"from":"f9","to":"f25"},{"d":"M1178 392 C1226 392 1226 597 1272 597","step":1,"thin":true,"from":"f9","to":"f23"},{"d":"M778 371 C1026 371 1026 513 1272 513","step":1,"thin":true,"from":"f10","to":"f25"},{"d":"M778 371 C1104 371 1104 187 1428 187","step":1,"thin":true,"from":"f10","to":"f6"},{"d":"M778 371 C824 371 824 555 868 555","step":1,"thin":true,"from":"f10","to":"f30"},{"d":"M778 371 C933 371 933 392 1086 392","step":1,"thin":true,"from":"f10","to":"f9"},{"d":"M989 413 C1131.5 413 1131.5 597 1272 597","step":1,"thin":true,"from":"f11","to":"f23"},{"d":"M989 413 C1038.5 413 1038.5 392 1086 392","step":1,"thin":true,"from":"f11","to":"f9"},{"d":"M792 287 C1111 287 1111 187 1428 187","step":1,"thin":true,"from":"f12","to":"f6"},{"d":"M792 287 C1183 287 1183 29 1572 29","step":1,"thin":true,"from":"f12","to":"f5"},{"d":"M792 287 C1033 287 1033 597 1272 597","step":1,"thin":true,"from":"f12","to":"f23"},{"d":"M792 287 C1029.5 287 1029.5 208 1265 208","step":1,"thin":true,"from":"f12","to":"f7"},{"d":"M792 287 C820 287 819 287 845 287","step":1,"thin":true,"from":"f12","to":"f14"},{"d":"M792 287 C823.5 287 823.5 329 853 329","step":1,"thin":true,"from":"f12","to":"f16"},{"d":"M792 287 C820 287 816 371 842 371","step":1,"thin":true,"from":"f12","to":"f15"},{"d":"M792 287 C823.5 287 823.5 413 853 413","step":1,"thin":true,"from":"f12","to":"f11"},{"d":"M792 287 C1033 287 1033 513 1272 513","step":1,"thin":true,"from":"f12","to":"f25"},{"d":"M593 350 C1011.5 350 1011.5 187 1428 187","step":1,"thin":true,"from":"f13","to":"f6"},{"d":"M593 350 C1083.5 350 1083.5 29 1572 29","step":1,"thin":true,"from":"f13","to":"f5"},{"d":"M593 350 C731.5 350 731.5 555 868 555","step":1,"thin":true,"from":"f13","to":"f30"},{"d":"M593 350 C621 350 608 287 634 287","step":1,"thin":true,"from":"f13","to":"f12"},{"d":"M593 350 C622 350 622 371 649 371","step":1,"thin":true,"from":"f13","to":"f10"},{"d":"M593 350 C933.5 350 933.5 513 1272 513","step":1,"thin":true,"from":"f13","to":"f25"},{"d":"M996 287 C1213 287 1213 187 1428 187","step":1,"thin":true,"from":"f14","to":"f6"},{"d":"M996 287 C1131.5 287 1131.5 208 1265 208","step":1,"thin":true,"from":"f14","to":"f7"},{"d":"M996 287 C1285 287 1285 29 1572 29","step":1,"thin":true,"from":"f14","to":"f5"},{"d":"M996 287 C1135 287 1135 597 1272 597","step":1,"thin":true,"from":"f14","to":"f23"},{"d":"M1000 371 C1287 371 1287 29 1572 29","step":1,"thin":true,"from":"f15","to":"f5"},{"d":"M1000 371 C1137 371 1137 597 1272 597","step":1,"thin":true,"from":"f15","to":"f23"},{"d":"M1000 371 C1045.5 371 1045.5 513 1089 513","step":1,"thin":true,"from":"f15","to":"f28"},{"d":"M989 329 C1209.5 329 1209.5 187 1428 187","step":1,"thin":true,"from":"f16","to":"f6"},{"d":"M989 329 C1128 329 1128 208 1265 208","step":1,"thin":true,"from":"f16","to":"f7"},{"d":"M989 329 C1281.5 329 1281.5 29 1572 29","step":1,"thin":true,"from":"f16","to":"f5"},{"d":"M989 329 C1131.5 329 1131.5 597 1272 597","step":1,"thin":true,"from":"f16","to":"f23"},{"d":"M964 455 C1007.5 455 1007.5 350 1049 350","step":1,"thin":true,"from":"f17","to":"f22"},{"d":"M964 455 C1109.5 455 1109.5 555 1253 555","step":1,"thin":true,"from":"f17","to":"f26"},{"d":"M964 455 C1119 455 1119 597 1272 597","step":1,"thin":true,"from":"f17","to":"f23"},{"d":"M781 413 C1101.5 413 1101.5 229 1420 229","step":1,"thin":true,"from":"f18","to":"f8"},{"d":"M781 413 C931 413 931 597 1079 597","step":1,"thin":true,"from":"f18","to":"f29"},{"d":"M781 413 C825.5 413 825.5 555 868 555","step":1,"thin":true,"from":"f18","to":"f30"},{"d":"M781 455 C825.5 455 825.5 555 868 555","step":1,"thin":true,"from":"f19","to":"f30"},{"d":"M781 455 C1027.5 455 1027.5 597 1272 597","step":1,"thin":true,"from":"f19","to":"f23"},{"d":"M792 329 C1107 329 1107 229 1420 229","step":1,"thin":true,"from":"f20","to":"f8"},{"d":"M792 329 C831 329 831 555 868 555","step":1,"thin":true,"from":"f20","to":"f30"},{"d":"M792 329 C820 329 804 597 830 597","step":1,"thin":true,"from":"f20","to":"f33"},{"d":"M792 329 C921.5 329 921.5 350 1049 350","step":1,"thin":true,"from":"f20","to":"f22"},{"d":"M792 329 C831 329 831 87 868 87","step":1,"thin":true,"from":"f20","to":"f1"},{"d":"M792 329 C836 329 836 455 878 455","step":1,"thin":true,"from":"f20","to":"f17"},{"d":"M792 329 C1033 329 1033 597 1272 597","step":1,"thin":true,"from":"f20","to":"f23"},{"d":"M792 329 C941.5 329 941.5 555 1089 555","step":1,"thin":true,"from":"f20","to":"f24"},{"d":"M792 329 C1183 329 1183 29 1572 29","step":1,"thin":true,"from":"f20","to":"f5"},{"d":"M792 329 C821.5 329 821.5 129 849 129","step":1,"thin":true,"from":"f20","to":"f3"},{"d":"M596 392 C1009 392 1009 229 1420 229","step":1,"thin":true,"from":"f21","to":"f8"},{"d":"M596 392 C733 392 733 555 868 555","step":1,"thin":true,"from":"f21","to":"f30"},{"d":"M596 392 C838.5 392 838.5 597 1079 597","step":1,"thin":true,"from":"f21","to":"f29"},{"d":"M596 392 C624 392 608 329 634 329","step":1,"thin":true,"from":"f21","to":"f20"},{"d":"M596 392 C624 392 619 413 645 413","step":1,"thin":true,"from":"f21","to":"f18"},{"d":"M596 392 C624 392 619 455 645 455","step":1,"thin":true,"from":"f21","to":"f19"},{"d":"M1215 350 C1318.5 350 1318.5 229 1420 229","step":1,"thin":true,"from":"f22","to":"f8"},{"d":"M1215 350 C1243 350 1239 208 1265 208","step":1,"thin":true,"from":"f22","to":"f7"},{"d":"M1215 350 C1244.5 350 1244.5 597 1272 597","step":1,"thin":true,"from":"f22","to":"f23"},{"d":"M1215 350 C1243 350 1227 555 1253 555","step":1,"thin":true,"from":"f22","to":"f26"},{"d":"M1364 513 C1397 513 1397 187 1428 187","step":1,"thin":true,"from":"f25","to":"f6"},{"d":"M1364 513 C1469 513 1469 29 1572 29","step":1,"thin":true,"from":"f25","to":"f5"},{"d":"M1382 555 C1410 555 1394 229 1420 229","step":1,"thin":true,"from":"f26","to":"f8"},{"d":"M277 555 C766 555 766 555 1253 555","step":1,"thin":true,"from":"f27","to":"f26"},{"d":"M277 555 C679 555 679 597 1079 597","step":1,"thin":true,"from":"f27","to":"f29"},{"d":"M277 555 C775.5 555 775.5 513 1272 513","step":1,"thin":true,"from":"f27","to":"f25"},{"d":"M277 555 C573.5 555 573.5 555 868 555","step":1,"thin":true,"from":"f27","to":"f30"},{"d":"M277 555 C853.5 555 853.5 187 1428 187","step":1,"thin":true,"from":"f27","to":"f6"},{"d":"M1175 513 C1374.5 513 1374.5 29 1572 29","step":1,"thin":true,"from":"f28","to":"f5"},{"d":"M974 555 C1198 555 1198 229 1420 229","step":1,"thin":true,"from":"f30","to":"f8"},{"d":"M974 555 C1027.5 555 1027.5 597 1079 597","step":1,"thin":true,"from":"f30","to":"f29"},{"d":"M974 555 C1124 555 1124 513 1272 513","step":1,"thin":true,"from":"f30","to":"f25"},{"d":"M974 555 C1028 555 1028 513 966 513","step":6,"thin":true,"from":"f30","to":"f31","cycle":true},{"d":"M964 513 C1269 513 1269 29 1572 29","step":1,"thin":true,"from":"f31","to":"f5"},{"d":"M964 513 C1004 513 1004 555 976 555","step":6,"thin":true,"from":"f31","to":"f30","cycle":true},{"d":"M763 555 C1168.5 555 1168.5 29 1572 29","step":1,"thin":true,"from":"f32","to":"f5"},{"d":"M259 29 C289.5 29 289.5 29 318 29","step":1,"thin":true,"from":"f34","to":"f0"},{"d":"M404 29 C444 29 192 580 192 638","step":1,"thin":true,"from":"f0","to":"f35"},{"d":"M407 108 C447 108 192 580 192 638","step":1,"thin":true,"from":"f2","to":"f35"},{"d":"M993 129 C1033 129 192 580 192 638","step":1,"thin":true,"from":"f3","to":"f35"},{"d":"M585 108 C625 108 192 580 192 638","step":1,"thin":true,"from":"f4","to":"f35"},{"d":"M778 371 C818 371 192 580 192 638","step":1,"thin":true,"from":"f10","to":"f35"},{"d":"M989 413 C1029 413 192 580 192 638","step":1,"thin":true,"from":"f11","to":"f35"},{"d":"M792 287 C832 287 192 580 192 638","step":1,"thin":true,"from":"f12","to":"f35"},{"d":"M593 350 C633 350 192 580 192 638","step":1,"thin":true,"from":"f13","to":"f35"},{"d":"M996 287 C1036 287 192 580 192 638","step":1,"thin":true,"from":"f14","to":"f35"},{"d":"M1000 371 C1040 371 192 580 192 638","step":1,"thin":true,"from":"f15","to":"f35"},{"d":"M989 329 C1029 329 192 580 192 638","step":1,"thin":true,"from":"f16","to":"f35"},{"d":"M964 455 C1004 455 192 580 192 638","step":1,"thin":true,"from":"f17","to":"f35"},{"d":"M781 413 C821 413 192 580 192 638","step":1,"thin":true,"from":"f18","to":"f35"},{"d":"M792 329 C832 329 192 580 192 638","step":1,"thin":true,"from":"f20","to":"f35"},{"d":"M596 392 C636 392 192 580 192 638","step":1,"thin":true,"from":"f21","to":"f35"},{"d":"M1215 350 C1255 350 192 580 192 638","step":1,"thin":true,"from":"f22","to":"f35"},{"d":"M277 555 C317 555 296 580 296 638","step":1,"thin":true,"from":"f27","to":"f36"},{"d":"M1011 597 C1051 597 192 580 192 638","step":1,"thin":true,"from":"f33","to":"f35"},{"d":"M259 29 C299 29 192 580 192 638","step":1,"thin":true,"from":"f34","to":"f35"},{"d":"M259 29 C299 29 406.5 580 406.5 638","step":1,"thin":true,"from":"f34","to":"f37"}],"steps":[{"n":1,"title":"(바로 안) 파일","cap":"알약 3개와 거기서 나가는 선","nodes":["f0","f5","f34"],"edges":[0,1,2,3,4,92,93,111,112]},{"n":2,"title":"components/ 파일","cap":"알약 4개와 거기서 나가는 선","nodes":["f1","f2","f3","f4"],"edges":[5,6,7,8,9,10,11,12,94,95,96]},{"n":3,"title":"data/ 파일","cap":"알약 3개와 거기서 나가는 선","nodes":["f6","f7","f8"],"edges":[13]},{"n":4,"title":"games/ 파일","cap":"알약 14개와 거기서 나가는 선","nodes":["f9","f10","f11","f12","f13","f14","f15","f16","f17","f18","f19","f20","f21","f22"],"edges":[14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,97,98,99,100,101,102,103,104,105,106,107,108]},{"n":5,"title":"lib/ 파일","cap":"알약 11개와 거기서 나가는 선","nodes":["f23","f24","f25","f26","f27","f28","f29","f30","f31","f32","f33"],"edges":[76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,109,110]},{"n":6,"title":"바깥에서 가져다 씀","cap":"폴더 밖 파일과 외부 패키지","nodes":["f35","f36","f37"],"edges":[93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112]}]},"hoho-server-files":{"id":"hoho-server-files","kind":"graph","title":"호호 놀이터 서버 함수 코드","crumb":"서버 함수 코드","lede":"이 폴더 안의 파일이 서로 어떻게 불러 쓰는지 코드에서 자동으로 뽑은 그림입니다. 파일에 마우스를 올리거나 눌러 보세요.","meta":["기준 \u003cb>2026-11-23\u003c/b> · 커밋 \u003cb>4b6e000\u003c/b>","파일 \u003cb>5\u003c/b>개 · 연결 \u003cb>5\u003c/b>개"],"hint":"파란 선 = 고른 파일이 불러 쓰는 것 · 주황 선 = 고른 파일을 불러 쓰는 것 · 빨간 선 = 서로 불러 씀 · 주황 점 = 커밋 안 한 변경 · 코드에서 자동으로 뽑음(동적 불러오기는 빠질 수 있음)","heads":["파일","연결","알아둘 점"],"laneLabels":"top","storageKey":"codemap:hoho-server-files","fileName":"이 폴더_파일그래프","start":"f0","view":{"w":1290,"h":300},"lanes":[{"y":0,"h":100,"name":"api/","fill":"var(--lane-a)","ink":"var(--lane-a-ink)","tint":"var(--tint-violet)"},{"y":100,"h":142,"name":"server/","fill":"var(--lane-b)","ink":"var(--lane-b-ink)","tint":"var(--tint-blue)"},{"y":242,"h":58,"name":"바깥","fill":"var(--bg)","ink":"var(--warn-ink)","tint":"var(--tint-orange)"}],"nodes":[{"id":"f0","file":true,"x":150,"y":14,"w":112,"h":30,"lane":0,"icon":"folder","tint":"violet","title":"progress.js","lines":[],"what":"\u003ccode>api/progress.js\u003c/code> · 47줄","parts":["불러 씀 → \u003ccode>pin.js\u003c/code>","불러 씀 → \u003ccode>merge.js\u003c/code>","불러 씀 → \u003ccode>store.js\u003c/code>"],"notes":["입구 파일: 이 폴더 안에서는 아무도 불러 쓰지 않아요. 페이지·API 진입점이거나 안 쓰는 파일일 수 있어요.","코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f1","file":true,"x":158,"y":56,"w":97,"h":30,"lane":0,"icon":"folder","tint":"violet","title":"unlock.js","lines":[],"what":"\u003ccode>api/unlock.js\u003c/code> · 13줄","parts":["불러 씀 → \u003ccode>pin.js\u003c/code>"],"notes":["입구 파일: 이 폴더 안에서는 아무도 불러 쓰지 않아요. 페이지·API 진입점이거나 안 쓰는 파일일 수 있어요.","코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f2","file":true,"x":482,"y":114,"w":90,"h":30,"lane":1,"icon":"folder","tint":"blue","title":"merge.js","lines":[],"what":"\u003ccode>server/merge.js\u003c/code> · 60줄","parts":["나를 씀 ← \u003ccode>progress.js\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f3","file":true,"x":485,"y":156,"w":84,"h":30,"lane":1,"icon":"folder","tint":"blue","title":"pin.js","lines":[],"what":"\u003ccode>server/pin.js\u003c/code> · 41줄","parts":["나를 씀 ← \u003ccode>progress.js\u003c/code>","나를 씀 ← \u003ccode>unlock.js\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f4","file":true,"x":482,"y":198,"w":90,"h":30,"lane":1,"icon":"folder","tint":"blue","title":"store.js","lines":[],"what":"\u003ccode>server/store.js\u003c/code> · 37줄","parts":["불러 씀 → \u003ccode>@vercel/blob\u003c/code>","나를 씀 ← \u003ccode>progress.js\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."]},{"id":"f5","file":true,"x":792,"y":256,"w":119,"h":30,"lane":2,"icon":"folder","tint":"orange","title":"@vercel/blob","lines":[],"what":"폴더 밖 \u003ccode>@vercel/blob\u003c/code>","parts":["나를 씀 ← \u003ccode>store.js\u003c/code>"],"notes":["코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."],"outside":true}],"edges":[{"d":"M262 29 C373.5 29 373.5 171 483 171","step":1,"thin":true,"from":"f0","to":"f3"},{"d":"M262 29 C372 29 372 129 480 129","step":1,"thin":true,"from":"f0","to":"f2"},{"d":"M262 29 C372 29 372 213 480 213","step":1,"thin":true,"from":"f0","to":"f4"},{"d":"M255 71 C370 71 370 171 483 171","step":1,"thin":true,"from":"f1","to":"f3"},{"d":"M572 213 C612 213 851.5 196 851.5 254","step":1,"thin":true,"from":"f4","to":"f5"}],"steps":[{"n":1,"title":"api/ 파일","cap":"알약 2개와 거기서 나가는 선","nodes":["f0","f1"],"edges":[0,1,2,3]},{"n":2,"title":"server/ 파일","cap":"알약 3개와 거기서 나가는 선","nodes":["f2","f3","f4"],"edges":[4]},{"n":3,"title":"바깥에서 가져다 씀","cap":"폴더 밖 파일과 외부 패키지","nodes":["f5"],"edges":[4]}]}},"parents":{"hoho-src-files":{"parent":"hoho-playground","node":"folder"},"hoho-server-files":{"parent":"hoho-playground","node":"api"}}}</script>
+<script>
+;(() => {
+const layoutCheck = () =>
+// 코드지도 겹침 검사. 지도 HTML을 브라우저로 연 뒤 개발자 도구 콘솔에 붙여 넣거나,
+// Playwright에서 page.evaluate(<이 파일 내용>)으로 돌린다. 빈 배열이면 통과.
+// 검사: 칸 안 글자끼리 / 칸 밖으로 넘친 글자 / 꼬리표와 칸 / 칸끼리 / 꼬리표를 스치는 선(지나가거나 6px 이상 떨어져야 함)
+// / 서로 다른 선이 같은 줄 위를 겹쳐 지나감(끝점에서 만나는 것은 괜찮음)
+// 항상 100% 크기로 잰다: 폰처럼 많이 줄인 화면에서는 아주 작은 글자의 높이가 크게 잡혀 거짓 겹침이 나오기 때문.
+(() => {
+  const map = document.getElementById('map')
+  const keepWidth = map.style.width
+  map.style.width = `${map.viewBox.baseVal.width}px`
+  try {
+  const box = (e) => { const b = e.getBBox(); return { x: b.x, y: b.y, r: b.x + b.width, b: b.y + b.height } }
+  const hit = (a, b) => a.x < b.r - 0.5 && b.x < a.r - 0.5 && a.y < b.b - 0.5 && b.y < a.b - 0.5
+  const out = []
+  const cards = [...document.querySelectorAll('#content .node')].map((g) => ({
+    id: g.dataset.id,
+    card: box(g.querySelector('.card')),
+    texts: [...g.querySelectorAll('text')],
+  }))
+  for (const c of cards) {
+    const tb = c.texts.map((t) => ({ s: t.textContent, ...box(t) }))
+    tb.forEach((t, i) => {
+      if (t.x < c.card.x + 4 || t.r > c.card.r - 4 || t.b > c.card.b - 2) out.push(`${c.id}: "${t.s}" 칸 밖으로 넘침`)
+      for (let j = i + 1; j < tb.length; j++) if (hit(t, tb[j])) out.push(`${c.id}: "${t.s}" × "${tb[j].s}" 글자 겹침`)
+    })
+  }
+  const chips = [...document.querySelectorAll('#content .chip-bg, #content .pill-bg')].map((r) => ({ s: r.parentNode.textContent, ...box(r) }))
+  for (const ch of chips) for (const c of cards) if (hit(ch, c.card)) out.push(`꼬리표 "${ch.s}"가 칸 ${c.id}에 겹침`)
+  for (let i = 0; i < cards.length; i++) for (let j = i + 1; j < cards.length; j++) if (hit(cards[i].card, cards[j].card)) out.push(`칸 ${cards[i].id} × ${cards[j].id}`)
+  for (const ch of chips) for (const p of document.querySelectorAll('#content path.flow')) {
+    const L = p.getTotalLength()
+    let inside = false
+    let near = false
+    for (let d = 0; d <= L; d += 2) {
+      const pt = p.getPointAtLength(d)
+      if (pt.x > ch.x && pt.x < ch.r && pt.y > ch.y && pt.y < ch.b) inside = true
+      else if (pt.x > ch.x - 6 && pt.x < ch.r + 6 && pt.y > ch.y - 6 && pt.y < ch.b + 6) near = true
+    }
+    if (near && !inside) out.push(`선이 꼬리표 "${ch.s}"를 스침`)
+  }
+  // straight runs of each edge (paths are M/H/V/L); two edges on the same line for more than 4px read as one line
+  const runs = [...document.querySelectorAll('#content path.flow')].flatMap((p, i) => {
+    const segs = []
+    let x = 0
+    let y = 0
+    for (const [, c, a, b] of p.getAttribute('d').matchAll(/([MLHV])\s*(-?[\d.]+)(?:[\s,]+(-?[\d.]+))?/g)) {
+      const [nx, ny] = c === 'H' ? [+a, y] : c === 'V' ? [x, +a] : [+a, +b]
+      if (c !== 'M') segs.push({ i, x1: Math.min(x, nx), x2: Math.max(x, nx), y1: Math.min(y, ny), y2: Math.max(y, ny), h: Math.abs(ny - y) < 0.5, v: Math.abs(nx - x) < 0.5 })
+      x = nx
+      y = ny
+    }
+    return segs
+  })
+  const seen = new Set()
+  for (const a of runs) for (const b of runs) {
+    if (a.i >= b.i) continue
+    const shared = a.h && b.h && Math.abs(a.y1 - b.y1) < 2 ? Math.min(a.x2, b.x2) - Math.max(a.x1, b.x1)
+      : a.v && b.v && Math.abs(a.x1 - b.x1) < 2 ? Math.min(a.y2, b.y2) - Math.max(a.y1, b.y1) : 0
+    const key = `${a.i}-${b.i}`
+    if (shared > 4 && !seen.has(key)) { seen.add(key); out.push(`선 #${a.i} × 선 #${b.i}가 같은 자리를 겹쳐 지나감`) }
+  }
+  return out
+  } finally {
+    map.style.width = keepWidth
+  }
+})()
+// ---- 01 core: 데이터 읽기, 공통 도우미, 기본 아이콘, 머리말 채우기 ----
+// build.mjs가 engine/js/*.js를 번호 순서대로 이어 붙여 HTML 한 장에 넣는다(파일로 더블클릭해도 열리게).
+// 그래서 파일끼리는 같은 스코프를 공유한다. import/export를 쓰지 않는다.
+// 지도가 여러 단계(전체도 → 상세도 → 파일 그래프)면 { root, levels: { id: 지도 }, parents } 묶음으로 들어온다.
+// 주소 끝 #/<단계 id> 가 지금 볼 단계. 단계를 옮기면 페이지를 다시 연다(18-drill): 엔진 전체가 지도 한 장을 전제로 짜여 있어서.
+const BUNDLE = JSON.parse(document.getElementById('codemap-data').textContent)
+const LEVELS = BUNDLE.levels ?? { [BUNDLE.id]: BUNDLE }
+const ROOT = BUNDLE.levels ? BUNDLE.root : BUNDLE.id
+const PARENTS = BUNDLE.parents ?? {}
+// "#/api&layout-check" → level "api", flags ["layout-check"]
+const ROUTE = (() => {
+  const parts = decodeURIComponent(location.hash.slice(1)).split('&')
+  return { level: (parts.find((p) => p.startsWith('/')) ?? '').slice(1), flags: parts.filter((p) => p && !p.startsWith('/')) }
+})()
+const LEVEL = LEVELS[ROUTE.level] ? ROUTE.level : ROOT
+const ORIGINAL = LEVELS[LEVEL]
+const NS = 'http://www.w3.org/2000/svg'
+const BASE_KEY = LEVELS[ROOT].storageKey || `codemap:${ROOT}`
+// 표시·편집·마지막 칸은 단계마다 따로, 설명 위치·패널 너비는 모든 단계가 같이 쓴다
+const KEY = LEVEL === ROOT ? BASE_KEY : `${BASE_KEY}@${LEVEL}`
+const keyStore = (key) => ({
+  get: (k) => { try { return localStorage.getItem(`${key}:${k}`) } catch { return null } },
+  set: (k, v) => { try { localStorage.setItem(`${key}:${k}`, v) } catch {} },
+  del: (k) => { try { localStorage.removeItem(`${key}:${k}`) } catch {} },
+})
+const store = keyStore(KEY)
+const shared = keyStore(BASE_KEY)
+// 코드지도 편집(톱니바퀴)으로 고친 지도는 이 브라우저에 저장된다. 같은 지도(id)일 때만 원본 대신 쓴다.
+const DATA = (() => {
+  try {
+    const saved = JSON.parse(store.get('map') || 'null')
+    if (saved?.id === ORIGINAL.id && Array.isArray(saved.nodes)) return saved
+  } catch { /* broken copy: fall back to the original */ }
+  return structuredClone(ORIGINAL)
+})()
+const VIEW_W = DATA.view.w
+const VIEW_H = DATA.view.h
+const W = 200 // default card width; a card can set its own w in 코드지도 편집
+// edits change these arrays in place, so every file keeps pointing at the live data
+const LANES = DATA.lanes
+const NODES = DATA.nodes
+const EDGES = DATA.edges
+const STEPS = DATA.steps
+
+// 24×24 line icons, drawn for this project (모두 이 프로젝트에서 새로 그림). DATA.icons can add more.
+const ICONS = {
+  folder: '<path d="M3 7.5h6l2 2h10V19H3z"/><path d="M3 7.5V5h6l2 2"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+  wave: '<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',
+  speech: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+  music: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  git: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11 7"/>',
+  build: '<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>',
+  window: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',
+  server: '<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+  db: '<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  phone: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  monster: '<path d="M5 20v-9a7 7 0 0 1 14 0v9l-2.5-2-2.3 2-2.2-2-2.2 2-2.3-2z"/><circle cx="9.5" cy="10.5" r="1.2"/><circle cx="14.5" cy="10.5" r="1.2"/>',
+  game: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4M15.5 12h.01M18 13.5h.01"/>',
+  drive: '<path d="M4 14l2.5-8h11L20 14v5H4z"/><path d="M4 14h16M8 16.5h.01"/>',
+  ...(DATA.icons ?? {}),
+}
+const tints = { violet: 'var(--tint-violet)', blue: 'var(--tint-blue)', green: 'var(--tint-green)', orange: 'var(--tint-orange)', pink: 'var(--tint-pink)' }
+const iconInk = { violet: 'var(--lane-a-ink)', blue: 'var(--s1)', green: 'var(--s5)', orange: 'var(--s2)', pink: 'var(--s6)' }
+// a card line is "plain text" or { t: "text", strong: true } (굵은 소제목 줄)
+const lineText = (l) => (typeof l === 'string' ? l : l.t)
+// titles and names are plain text (they can be typed in 코드지도 편집), so escape them before innerHTML
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+
+const svg = document.getElementById('map')
+const el = (tag, attrs = {}, parent = svg) => {
+  const e = document.createElementNS(NS, tag)
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v)
+  parent.appendChild(e)
+  return e
+}
+const text = (str, attrs, parent) => {
+  const t = el('text', attrs, parent)
+  t.textContent = str
+  return t
+}
+
+// header text comes from the data; meta lines and node texts may carry small trusted HTML (<b>, <code>)
+document.getElementById('cm-title').textContent = DATA.title
+document.getElementById('cm-lede').textContent = DATA.lede ?? ''
+document.getElementById('cm-meta').innerHTML = (DATA.meta ?? []).join('<br>')
+document.getElementById('cm-meta').hidden = !DATA.meta?.length
+const badge = document.getElementById('cm-badge')
+badge.textContent = DATA.badge ?? ''
+badge.hidden = !DATA.badge
+document.getElementById('cm-hint').textContent = DATA.hint ?? ''
+svg.setAttribute('viewBox', `0 0 ${VIEW_W} ${VIEW_H}`)
+svg.setAttribute('aria-label', DATA.title)
+
+// ---- 02 draw: 가로 줄, 묶음 상자, 갈림 마름모, 선, 칸, 꼬리표를 SVG로 그린다 ----
+// drawMap() can run again at any time (코드지도 편집): it clears #content and redraws from the live data.
+// data-item = 끌어 옮길 수 있는 것, data-edit = 두 번 눌러 고칠 수 있는 글 (경로는 DATA 안의 위치)
+
+// arrowheads per step color
+const defs = el('defs')
+for (let s = 1; s <= 6; s++) {
+  const m = el('marker', { id: `a${s}`, viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, defs)
+  el('path', { d: 'M0 0 L10 5 L0 10 z', fill: `var(--s${s})` }, m)
+}
+// 파일 그래프의 가는 선 화살촉: 선 굵기와 상관없이 같은 크기(userSpaceOnUse). 회색·파랑(불러 씀)·주황(나를 씀)·빨강(고리)
+for (const [id, c] of [['a0', 'var(--muted)'], ['a0o', 'var(--s1)'], ['a0i', 'var(--s2)'], ['a0c', 'var(--s6)']]) {
+  const m = el('marker', { id, viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 9, markerHeight: 9, markerUnits: 'userSpaceOnUse', orient: 'auto' }, defs)
+  el('path', { d: 'M0 1 L10 5 L0 9 z', fill: c }, m)
+}
+const f = el('filter', { id: 'sh', x: '-10%', y: '-10%', width: '120%', height: '130%' }, defs)
+el('feDropShadow', { dx: 0, dy: 3, stdDeviation: 4, 'flood-color': 'var(--shadow)', 'flood-opacity': 1 }, f)
+
+const content = el('g', { id: 'content' })
+const extraEls = {} // steps light these up by id (STEPS[].extra)
+const nodeEls = {}
+const edgeEls = []
+const nodeW = (n) => n.w ?? W
+
+function drawLanes() {
+  const top = DATA.laneLabels === 'top' // 파일 그래프: 이름을 왼쪽에 가로로 (세로 글자 칸 없이 낮게)
+  LANES.forEach((l, i) => {
+    el('rect', { x: 0, y: l.y, width: VIEW_W, height: l.h, fill: l.fill }, content)
+    if (top) {
+      if (i) el('line', { x1: 0, y1: l.y, x2: VIEW_W, y2: l.y, stroke: 'var(--line)', 'stroke-width': 1.5, 'stroke-dasharray': '5 5' }, content)
+      text(l.name, { x: 20, y: l.y + l.h / 2, class: 'lane-label top', fill: l.ink, 'dominant-baseline': 'middle', 'data-edit': `lanes.${i}.name` }, content)
+      return
+    }
+    el('rect', { x: 0, y: l.y, width: 64, height: l.h, fill: l.fill }, content)
+    el('line', { x1: 64, y1: l.y, x2: 64, y2: l.y + l.h, stroke: l.ink, 'stroke-width': 2, opacity: 0.5 }, content)
+    if (i) el('line', { x1: 0, y1: l.y, x2: VIEW_W, y2: l.y, stroke: 'var(--line)', 'stroke-width': 1.5, 'stroke-dasharray': '5 5' }, content)
+    text(l.name, { x: 32, y: l.y + l.h / 2, class: 'lane-label', fill: l.ink, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'data-edit': `lanes.${i}.name` }, content)
+  })
+}
+
+// group box (점선 작업 구역): the pill sits on the top border; cards go in the space below it with equal gaps
+function drawGroups() {
+  ;(DATA.groups ?? []).forEach((gr, gi) => {
+    const g = el('g', { class: 'lit-able', 'data-item': `groups.${gi}` }, content)
+    const px = gr.pillX ?? gr.x + 62
+    const pw = gr.pillW ?? gr.label.length * 12 + 40
+    const ink = `var(--s${gr.step})`
+    el('rect', { x: gr.x, y: gr.y, width: gr.w, height: gr.h, rx: 16, class: 'group-box', stroke: ink }, g)
+    el('rect', { x: px, y: gr.y - 14, width: pw, height: 28, rx: 14, class: 'pill-bg', stroke: ink }, g)
+    el('circle', { cx: px + 16, cy: gr.y, r: 9, fill: ink }, g)
+    text(String(gr.n ?? gr.step), { x: px + 16, y: gr.y + 4, class: 'chip-n', 'text-anchor': 'middle' }, g)
+    text(gr.label, { x: px + 30, y: gr.y + 5, class: 'pill-t', fill: ink, 'data-edit': `groups.${gi}.label` }, g)
+    extraEls[gr.id] = g
+  })
+}
+
+// decision diamond (갈림길)
+function drawDecisions() {
+  ;(DATA.decisions ?? []).forEach((dc, di) => {
+    const g = el('g', { class: 'lit-able', 'data-item': `decisions.${di}` }, content)
+    const { cx, cy, r } = dc
+    el('path', { d: `M${cx} ${cy - r} L${cx + r} ${cy} L${cx} ${cy + r} L${cx - r} ${cy} Z`, class: 'diamond', filter: 'url(#sh)' }, g)
+    dc.lines.forEach((line, i) => {
+      text(line, { x: cx, y: cy + 5 - (dc.lines.length - 1) * 9 + i * 18, 'text-anchor': 'middle', style: 'font-size:13px;font-weight:800', fill: 'var(--ink)', 'data-edit': `decisions.${di}.lines.${i}` }, g)
+    })
+    extraEls[dc.id] = g
+  })
+}
+
+function drawEdges() {
+  EDGES.forEach((e, i) => {
+    edgeEls[i] = []
+    const thin = e.thin ? { stroke: e.cycle ? 'var(--s6)' : 'var(--muted)', 'marker-end': `url(#${e.cycle ? 'a0c' : 'a0'})` } : {}
+    const attrs = e.pillOnly
+      ? { d: e.d, class: 'flow lit-able', stroke: `var(--s${e.step})`, 'marker-end': `url(#a${e.step})` }
+      : { d: e.d, class: `flow ${e.dash ? 'dash' : ''} ${e.thin ? 'thin' : ''} ${e.cycle ? 'cycle' : ''}`, stroke: `var(--s${e.step})`, 'marker-end': `url(#a${e.step})`, ...(e.both ? { 'marker-start': `url(#a${e.step})` } : {}), ...thin }
+    edgeEls[i].push(el('path', attrs, content))
+    edgeEls[i][0].classList.add('lit-able')
+  })
+}
+
+function drawNode(n, ni) {
+  if (n.file) return drawFile(n, ni) // 파일 그래프의 알약 (17-graph)
+  const w = nodeW(n)
+  const g = el('g', { class: 'node lit-able', tabindex: 0, role: 'button', 'data-id': n.id, 'aria-label': n.title, 'data-item': `nodes.${ni}` }, content)
+  const card = el('rect', { x: n.x, y: n.y, width: w, height: n.h, rx: 12, class: 'card', filter: 'url(#sh)' }, g)
+  // 4px dark band that ends on the rounded corners (y+4 meets the r12 arc 3.056px in from the side), so no tips poke out
+  el('path', { d: `M${n.x + 3.056} ${n.y + 4} A12 12 0 0 1 ${n.x + 12} ${n.y} h${w - 24} A12 12 0 0 1 ${n.x + w - 3.056} ${n.y + 4} z`, class: 'edge-top' }, g)
+  el('rect', { x: n.x + 14, y: n.y + 16, width: 34, height: 34, rx: 9, fill: tints[n.tint] }, g)
+  const ic = el('g', { class: 'icon', stroke: iconInk[n.tint], transform: `translate(${n.x + 20} ${n.y + 22}) scale(0.92)` }, g)
+  ic.innerHTML = ICONS[n.icon] ?? ''
+  text(n.title, { x: n.x + 58, y: n.y + 38, class: 't', 'data-edit': `nodes.${ni}.title` }, g)
+  // text flows top to bottom and the card grows to fit it, so lines never sit on top of each other
+  let y = n.y + 68
+  n.lines.forEach((line, i) => {
+    const bold = typeof line === 'object' && line.strong
+    if (bold && i > 0) y += 8 // a new 소제목 gets breathing room above it
+    text(lineText(line), { x: n.x + 16, y, class: 'd', 'data-edit': `nodes.${ni}.lines.${i}`, ...(bold ? { style: 'font-weight:800;fill:var(--ink);font-size:12.5px' } : {}) }, g)
+    y += bold ? 18 : 17
+  })
+  if (n.mono) {
+    const my = y + 4
+    text(n.mono, { x: n.x + 16, y: my, class: 'm', 'data-edit': `nodes.${ni}.mono` }, g)
+    // 준비 중 = not built yet, 추정 = guessed from the outside (화면 흐름도). Shares the mono line's right end.
+    const tag = n.pending ? '준비 중' : n.guess ? '추정' : ''
+    if (tag) {
+      el('rect', { x: n.x + w - 72, y: my - 13, width: 60, height: 18, rx: 9, fill: 'var(--warn-bg)' }, g)
+      text(tag, { x: n.x + w - 42, y: my, class: 'tag', fill: 'var(--warn-ink)', 'text-anchor': 'middle' }, g)
+    }
+    y = my + 4
+  }
+  card.setAttribute('height', Math.max(n.h, y - n.y + 10))
+  if (n.drill && LEVELS[n.drill]) drawDrillMark(n, w, g) // 안으로 들어가는 표시 (18-drill)
+  nodeEls[n.id] = g
+  g.addEventListener('click', () => { if (annoTool === 'select' && !editMode) show(n.id) })
+  g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); show(n.id) } })
+}
+
+// step chips (꼬리표) on top of everything
+function drawChips() {
+  EDGES.forEach((e, i) => {
+    if (!e.label || e.pillOnly) return
+    const w = e.label.length * 12 + (e.n ? 34 : 18)
+    const g = el('g', { 'data-item': `edges.${i}` }, content)
+    g.classList.add('lit-able')
+    edgeEls[i].push(g)
+    el('rect', { x: e.lx - w / 2, y: e.ly - 12, width: w, height: 24, rx: 12, class: 'chip-bg', stroke: `var(--s${e.step})` }, g)
+    if (e.n) {
+      el('circle', { cx: e.lx - w / 2 + 13, cy: e.ly, r: 8.5, fill: `var(--s${e.n})` }, g)
+      text(String(e.n), { x: e.lx - w / 2 + 13, y: e.ly + 4, class: 'chip-n', 'text-anchor': 'middle' }, g)
+      text(e.label, { x: e.lx - w / 2 + 27, y: e.ly + 4, class: 'chip-t', 'data-edit': `edges.${i}.label` }, g)
+    } else {
+      text(e.label, { x: e.lx, y: e.ly + 4, class: 'chip-t', 'text-anchor': 'middle', 'data-edit': `edges.${i}.label` }, g)
+    }
+  })
+}
+
+function drawMap() {
+  content.replaceChildren()
+  for (const o of [extraEls, nodeEls]) for (const k of Object.keys(o)) delete o[k]
+  edgeEls.length = 0
+  drawLanes()
+  drawGroups()
+  drawDecisions()
+  drawEdges() // edges first so cards sit on top
+  NODES.forEach(drawNode)
+  drawChips()
+}
+drawMap()
+
+// ---- 03 panels: 아래 설명 카드, 모든 칸 목록, 단계 꼬리표, 보기 방식 3가지 ----
+const spec = document.getElementById('spec')
+const byId = {}
+const indexById = () => { for (const k of Object.keys(byId)) delete byId[k]; NODES.forEach((n) => { byId[n.id] = n }) }
+indexById()
+let shownId = null
+// 설명 위치 버튼(카드 오른쪽 위)·펼치기 띠·너비 손잡이. 어느 것이 보일지는 CSS가 .wrap 클래스로 정하고, 누르기는 16-dock이 받는다
+const DOCK_ICON = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`
+const SPEC_TOOLS = `<div class="spec-tools">
+  <button data-dock="side" class="d-side" title="오른쪽 패널로" aria-label="설명을 오른쪽 패널로">${DOCK_ICON('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M14.5 4.5v15"/>')}</button>
+  <button data-dock="folded" class="d-fold" title="패널 접기" aria-label="설명 패널 접기">${DOCK_ICON('<path d="M6 6l6 6-6 6M12 6l6 6-6 6"/>')}</button>
+  <button data-dock="below" class="d-below" title="설명을 아래로" aria-label="설명을 지도 아래로">${DOCK_ICON('<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 14.5h17"/>')}</button></div>`
+const SPEC_EDGE = `<button data-dock="side" class="spec-open" title="설명 펼치기" aria-label="설명 패널 펼치기">${DOCK_ICON('<path d="M18 6l-6 6 6 6M12 6l-6 6 6 6"/>')}</button><div class="spec-grip" title="끌어서 너비 조절 · 두 번 눌러 처음 너비"></div>`
+// 설명 칸 제목 세 개. 파일 그래프는 "파일 / 연결 / 알아둘 점"처럼 지도가 바꿔 쓴다
+const HEADS = DATA.heads ?? ['하는 일', '들어 있는 것', '알아둘 점']
+const smooth = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth')
+
+function show(id) {
+  const n = byId[id]
+  if (!n) return
+  const lane = LANES[n.lane]
+  shownId = id
+  document.querySelectorAll('.node').forEach((g) => g.classList.toggle('on', g.dataset.id === id))
+  spec.innerHTML = `
+    <header>
+      <h2>${esc(n.title)}</h2>
+      <span class="where" style="background:${lane.tint};color:${lane.ink}">${esc(lane.name)}</span>
+      ${n.pending ? '<span class="state">준비 중</span>' : ''}
+      ${n.guess ? '<span class="state">추정</span>' : ''}
+      ${n.owner ? `<span class="owner">담당 ${esc(n.owner)}</span>` : ''}
+      ${SPEC_TOOLS}
+    </header>
+    ${SPEC_EDGE}
+    ${drillButton(n)}
+    <div><h3>${HEADS[0]}</h3><p>${n.what}</p></div>
+    <div><h3>${HEADS[1]}</h3><ul>${n.parts.map((p) => `<li>${p}</li>`).join('')}</ul>
+      <h3>${HEADS[2]}</h3><ul>${n.notes.map((p) => `<li>${p}</li>`).join('')}</ul></div>`
+  store.set('last', id)
+}
+
+const index = document.getElementById('index')
+function renderIndex() {
+  index.replaceChildren()
+  NODES.forEach((n) => {
+    const li = document.createElement('li')
+    const b = document.createElement('button')
+    b.innerHTML = `<b>${esc(n.title)}</b><small>${esc(LANES[n.lane].name)}</small>`
+    b.addEventListener('click', () => {
+      show(n.id)
+      spec.scrollIntoView({ behavior: smooth(), block: 'nearest' })
+    })
+    li.appendChild(b)
+    index.appendChild(li)
+  })
+}
+renderIndex()
+
+let mode = 'one'
+let step = 0
+
+const legend = document.getElementById('legend')
+STEPS.forEach((st, i) => {
+  const b = document.createElement('button')
+  b.innerHTML = `<i class="dot" style="background:var(--s${st.n})">${st.n}</i>${st.title}`
+  b.addEventListener('click', () => { step = i; setMode('step') })
+  legend.appendChild(b)
+})
+
+function paintStep() {
+  const st = STEPS[step]
+  svg.classList.toggle('focus', mode === 'step')
+  svg.querySelectorAll('.lit').forEach((x) => x.classList.remove('lit'))
+  legend.querySelectorAll('button').forEach((b) => b.removeAttribute('aria-current'))
+  legend.querySelectorAll('button').forEach((b, i) => { if (mode === 'step' && i === step) b.setAttribute('aria-current', 'step') })
+  if (mode !== 'step') return
+  st.nodes.forEach((id) => nodeEls[id].classList.add('lit'))
+  st.edges.forEach((i) => edgeEls[i].forEach((x) => x.classList.add('lit')))
+  ;(st.extra ?? []).forEach((id) => extraEls[id]?.classList.add('lit'))
+  document.getElementById('stepcap').innerHTML = `<i class="dot" style="background:var(--s${st.n})">${st.n}</i> <b>${st.title}</b>${st.cap}<small>${step + 1} / ${STEPS.length}</small>`
+  document.getElementById('prev').disabled = step === 0
+  document.getElementById('next').disabled = step === STEPS.length - 1
+  show(st.nodes[st.nodes.length - 1])
+}
+
+// 세로로 길게: one band per step, top to bottom (폰용)
+const tall = document.getElementById('tall')
+function renderTall() {
+  tall.replaceChildren()
+  STEPS.forEach((st, i) => {
+    if (i) {
+      const link = document.createElement('div')
+      link.className = 'vlink'
+      link.innerHTML = `<i style="--c:var(--s${st.n})"></i>`
+      tall.appendChild(link)
+    }
+    const box = document.createElement('article')
+    box.className = 'vstep'
+    box.innerHTML = `<h3><i class="dot" style="background:var(--s${st.n})">${st.n}</i>${st.title}</h3><p>${st.cap}</p><div class="vcards"></div>`
+    const cards = box.querySelector('.vcards')
+    st.nodes.forEach((id) => {
+      const n = byId[id]
+      const c = document.createElement('button')
+      c.className = 'vcard'
+      c.innerHTML = `<span class="vi" style="background:${tints[n.tint]}"><svg viewBox="0 0 24 24" style="stroke:${iconInk[n.tint]}">${ICONS[n.icon] ?? ''}</svg></span><b>${esc(n.title)}</b>${n.drill && LEVELS[n.drill] ? '<span class="vdrill">안으로 ↘</span>' : ''}<span class="vd">${esc(n.lines.map(lineText).join(' · '))}</span>`
+      c.addEventListener('click', () => {
+        show(id)
+        spec.scrollIntoView({ behavior: smooth(), block: 'nearest' })
+      })
+      cards.appendChild(c)
+    })
+    tall.appendChild(box)
+  })
+}
+renderTall()
+// after 코드지도 편집: titles and lines may have changed
+function refreshPanels() {
+  indexById()
+  renderIndex()
+  renderTall()
+  if (shownId) show(shownId)
+}
+
+function setMode(m) {
+  if (m !== 'one' && editMode) exitEdit() // 편집은 한 장 보기에서만
+  mode = m
+  document.querySelectorAll('.modes button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.mode === m)))
+  document.querySelector('.view-map').hidden = m === 'tall'
+  document.getElementById('toolrow').hidden = m === 'tall'
+  if (m !== 'tall' && typeof fit === 'function' && fitted) fit()
+  tall.hidden = m !== 'tall'
+  document.getElementById('stepbar').hidden = m !== 'step'
+  paintStep()
+  if (m !== 'tall') renderAnno() // text widths need the map on screen
+  store.set('mode', m)
+}
+document.querySelectorAll('.modes button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)))
+document.getElementById('prev').addEventListener('click', () => { step = Math.max(0, step - 1); paintStep() })
+document.getElementById('next').addEventListener('click', () => { step = Math.min(STEPS.length - 1, step + 1); paintStep() })
+document.addEventListener('keydown', (ev) => {
+  if (mode !== 'step' || ev.target.closest?.('input, textarea') || selected !== -1) return // arrows nudge a selected mark instead
+  if (ev.key === 'ArrowRight') document.getElementById('next').click()
+  if (ev.key === 'ArrowLeft') document.getElementById('prev').click()
+})
+
+const lastNode = store.get('last')
+show(byId[lastNode] ? lastNode : byId[DATA.start] ? DATA.start : NODES[0].id)
+
+// ---- 04 zoom: − + 버튼, 막대, 폰 핀치, 트랙패드 핀치(ctrl+휠) ----
+const scroller = document.getElementById('diagram')
+const range = document.getElementById('zoom-range')
+const zoomVal = document.getElementById('zoom-val')
+let zoom = 1
+let fitted = true // follows the box width until the viewer zooms by hand
+// 맞춤: 상자 너비를 꽉 채운다 (넓은 화면에서도 양옆이 비지 않게 1.5배까지)
+const fitZoom = () => Math.max(0.2, Math.min(1.5, (scroller.clientWidth || VIEW_W) / VIEW_W))
+
+/** z: 1 = natural size. (ax, ay): point inside the box that stays put while zooming. */
+function setZoom(z, ax = scroller.clientWidth / 2, ay = scroller.clientHeight / 2) {
+  z = Math.max(0.2, Math.min(2, z))
+  const ratio = z / zoom
+  const sx = (scroller.scrollLeft + ax) * ratio - ax
+  const sy = (scroller.scrollTop + ay) * ratio - ay
+  zoom = z
+  svg.style.width = `${Math.round(VIEW_W * z)}px`
+  scroller.scrollLeft = sx
+  scroller.scrollTop = sy
+  range.value = String(Math.round(z * 100))
+  zoomVal.textContent = `${Math.round(z * 100)}%`
+  svg.dispatchEvent(new Event('codemap:zoom')) // handles keep their on-screen size
+}
+const fit = () => { fitted = true; setZoom(fitZoom()); scroller.scrollLeft = 0; scroller.scrollTop = 0 }
+document.getElementById('zoom-in').addEventListener('click', () => { fitted = false; setZoom(zoom * 1.2) })
+document.getElementById('zoom-out').addEventListener('click', () => { fitted = false; setZoom(zoom / 1.2) })
+document.getElementById('zoom-fit').addEventListener('click', fit)
+range.addEventListener('input', () => { fitted = false; setZoom(Number(range.value) / 100) })
+window.addEventListener('resize', () => { if (fitted) fit() })
+
+const local = (x, y) => { const r = scroller.getBoundingClientRect(); return [x - r.left, y - r.top] }
+scroller.addEventListener('wheel', (ev) => {
+  if (!ev.ctrlKey) return // plain wheel scrolls; trackpad pinch arrives as ctrl+wheel
+  ev.preventDefault()
+  fitted = false
+  setZoom(zoom * Math.exp(-ev.deltaY * 0.01), ...local(ev.clientX, ev.clientY))
+}, { passive: false })
+
+let pinch = null
+const gap = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY)
+scroller.addEventListener('touchstart', (ev) => {
+  if (ev.touches.length === 2) pinch = { d: gap(ev.touches), z: zoom }
+}, { passive: true })
+scroller.addEventListener('touchmove', (ev) => {
+  if (!pinch || ev.touches.length !== 2) return
+  ev.preventDefault() // keep the page itself from zooming
+  fitted = false
+  const [a, b] = ev.touches
+  setZoom(pinch.z * (gap(ev.touches) / pinch.d), ...local((a.clientX + b.clientX) / 2, (a.clientY + b.clientY) / 2))
+}, { passive: false })
+scroller.addEventListener('touchend', (ev) => { if (ev.touches.length < 2) pinch = null })
+// iOS Safari: stop its own page zoom gesture over the map
+scroller.addEventListener('gesturestart', (ev) => ev.preventDefault())
+fit()
+
+// ---- 05 anno-state: 표시 도구의 상태, 도구 목록, 되돌리기 기록, 공통 도우미 ----
+// Everything drawn lives in the map's own coordinates (viewBox), so it zooms with the map and goes into the capture.
+const annoLayer = el('g', { id: 'anno' })
+el('feGaussianBlur', { stdDeviation: 3.2 }, el('filter', { id: 'fblur', x: '-5%', y: '-5%', width: '110%', height: '110%' }, defs))
+
+const PALETTE = ['#FF7BAC', '#FFC83D', '#5B9BFF', '#34C995'] // first = default (분홍)
+// tool → [단축키, 도움말]
+const TOOLS = {
+  select: ['v', '표시를 누르면 하얀 손잡이가 생겨요. 끌어서 옮기고, 손잡이로 크기를 바꾸고, Delete로 지워요. 글은 두 번 누르거나 Enter로 고쳐요. ⌘D 복제.'],
+  counter: ['n', '누르는 곳마다 1, 2, 3… 번호가 붙어요. 손잡이로 크기를 바꿔요.'],
+  text: ['t', '가리킬 곳을 누른 채 말풍선 놓을 곳까지 끌고, 글을 써요. Enter 끝, Shift+Enter 줄바꿈. 꼬리 끝 손잡이로 가리키는 곳을 옮겨요.'],
+  label: ['l', '누른 곳에 글상자를 놓고 글을 써요. Enter 끝, Shift+Enter 줄바꿈.'],
+  arrow: ['a', '끌어서 화살표를 그려요. Shift를 누르면 45°씩 반듯하게.'],
+  shape: ['r', '끌어서 도형을 그려요. Shift는 정사각형. 모서리 손잡이 바로 바깥을 끌면 둥글게, 끝까지 둥글리면 동그라미.'],
+  highlight: ['h', '끌어서 형광펜처럼 칠해요. 밑의 글자는 그대로 보여요.'],
+  blur: ['b', '끌어서 흐리게 할 곳을 고르세요.'],
+  erase: ['e', '끌어서 지울 곳을 고르세요. 배경색으로 덮어요.'],
+  magnify: ['m', '크게 볼 곳을 누른 채 돋보기 놓을 곳까지 끌어요. 작은 원 손잡이로 배율, 모서리 손잡이 바깥을 끌면 네모나게.'],
+  spotlight: ['s', '끌어서 비출 곳을 고르면 나머지가 어두워져요.'],
+}
+const KEY_TOOL = { ...Object.fromEntries(Object.entries(TOOLS).map(([t, [k]]) => [k, t])), o: 'shape' }
+const BOX_TYPES = ['blur', 'erase', 'spotlight', 'shape', 'highlight'] // stored as x0<x1, y0<y1
+const TEXT_TYPES = ['text', 'label']
+const isBox = (a) => BOX_TYPES.includes(a.type)
+const isTexty = (a) => TEXT_TYPES.includes(a?.type)
+
+let annos = []
+let selected = -1
+let color = PALETTE[0]
+var annoTool = 'select'
+let draft = null
+let drag = null
+try { annos = JSON.parse(store.get('anno') || '[]') } catch { annos = [] }
+// 네모·동그라미 were two tools before; they are one 도형 now (round: 0 = 각진 네모 … 1 = 동그라미)
+for (const a of annos) {
+  if (a.type === 'rect') Object.assign(a, { type: 'shape', round: Math.min(1, 16 / Math.max(1, Math.min(a.x1 - a.x0, a.y1 - a.y0))) })
+  if (a.type === 'ellipse') Object.assign(a, { type: 'shape', round: 1 })
+}
+const persist = () => store.set('anno', JSON.stringify(annos))
+
+// 채우기·선: each kind keeps its usual look by default (도형 = 선만, 번호 = 흰 테두리, 형광펜 = 테두리 없음),
+// and every mark can change it. 'none' = 없음. Marks saved before this keep using their old single color.
+const INK = '#1b2233'
+const PAINT_DEFAULTS = {
+  shape: (c) => ({ fill: 'none', stroke: c, sw: 4 }),
+  counter: (c) => ({ fill: c, stroke: '#fff', sw: 2.5 }),
+  text: (c) => ({ fill: c, stroke: 'none', sw: 2 }),
+  label: (c) => ({ fill: c, stroke: 'none', sw: 2 }),
+  highlight: (c) => ({ fill: c, stroke: 'none', sw: 2 }),
+  arrow: (c) => ({ stroke: c, sw: 4 }),
+  magnify: (c) => ({ stroke: c, sw: 5 }),
+}
+const HAS_FILL = ['shape', 'counter', 'text', 'label', 'highlight']
+const HAS_STROKE = Object.keys(PAINT_DEFAULTS)
+let prefs = {} // per tool, what this viewer picked last time with nothing selected
+try { prefs = JSON.parse(store.get('prefs') || '{}') } catch { prefs = {} }
+function paintOf(a) {
+  const d = PAINT_DEFAULTS[a.type]?.(a.color ?? color) ?? {}
+  return { fill: a.fill ?? d.fill, stroke: a.stroke ?? d.stroke, sw: a.sw ?? d.sw }
+}
+const newPaint = (type) => ({ ...(PAINT_DEFAULTS[type]?.(color) ?? {}), ...(prefs[type] ?? {}) })
+// dark text on light fills, white text on dark ones
+function inkOn(fill) {
+  const m = /^#([0-9a-f]{6})$/i.exec(fill ?? '')
+  if (!m) return INK
+  const n = parseInt(m[1], 16)
+  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255
+  return lum < 0.55 ? '#fff' : INK
+}
+
+// 되돌리기: a snapshot before every change (만들기·옮기기·크기·색·글·지우기). Marks saved before this visit have no
+// snapshot, so with an empty history undo falls back to removing the newest mark, as before.
+const history = []
+function commit() {
+  history.push(JSON.stringify(annos))
+  if (history.length > 80) history.shift()
+}
+function undo() {
+  if (history.length) annos = JSON.parse(history.pop())
+  else annos.pop()
+  selected = -1
+  persist()
+  renderAnno()
+}
+
+const toMap = (ev) => {
+  const p = svg.createSVGPoint()
+  p.x = ev.clientX
+  p.y = ev.clientY
+  return p.matrixTransform(svg.getScreenCTM().inverse())
+}
+const laneFill = (y) => (LANES.find((l) => y >= l.y && y < l.y + l.h) ?? LANES[LANES.length - 1]).fill
+const rectOf = (a) => ({ x: Math.min(a.x0, a.x1), y: Math.min(a.y0, a.y1), w: Math.abs(a.x1 - a.x0), h: Math.abs(a.y1 - a.y0) })
+const normalise = (a) => { const r = rectOf(a); Object.assign(a, { x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }) }
+// one screen pixel in map units, so handles keep the same on-screen size at any zoom
+const px = () => 1 / zoom
+
+// every coordinate pair a mark can have; used to move a whole mark (복제, 통째로 옮기기)
+const POINT_KEYS = [['x', 'y'], ['x0', 'y0'], ['x1', 'y1'], ['tx', 'ty'], ['bx', 'by'], ['lx', 'ly']]
+function moveAll(a, dx, dy) {
+  for (const [kx, ky] of POINT_KEYS) if (a[kx] !== undefined) { a[kx] += dx; a[ky] += dy }
+}
+const nextCounter = () => annos.filter((a) => a.type === 'counter').reduce((m, a) => Math.max(m, a.n), 0) + 1
+
+function duplicate() {
+  const a = annos[selected]
+  if (!a) return
+  commit()
+  const copy = structuredClone(a)
+  moveAll(copy, 16, 16)
+  if (copy.type === 'counter') copy.n = nextCounter()
+  annos.push(copy)
+  selected = annos.length - 1
+  persist()
+  renderAnno()
+}
+
+// ---- 06 anno-draw: 표시를 SVG로 그리기 (번호·말풍선·글상자·화살표·도형·형광펜·흐리게·지우개·돋보기·스포트라이트) ----
+const PLACEHOLDER = { text: '말풍선', label: '글상자' }
+
+// 말풍선 and 글상자 share one body; fs (글자 크기, 기본 14) scales it, '\n' makes more lines. Returns the body box.
+function drawTextBox(g, a, i, withTail) {
+  const k = (a.fs ?? 14) / 14
+  const editing = editor?.i === i
+  const lines = (a.text || (editing ? PLACEHOLDER[a.type] : ' ')).split('\n')
+  const h = (34 + (lines.length - 1) * 20) * k
+  const { fill, stroke, sw } = paintOf(a)
+  // while typing, the real box stays visible and the typed text shows through the transparent editor on top
+  const tg = el('text', { class: 'anno-t', 'text-anchor': 'middle', style: `font-size:${14 * k}px;fill:${inkOn(fill)}`, opacity: editing ? 0 : 1, 'data-i': i, 'data-part': 'body' }, g)
+  lines.forEach((ln, j) => { el('tspan', { x: a.bx, y: a.by - h / 2 + (22 + j * 20) * k }, tg).textContent = ln || ' ' })
+  const tw = Math.max(...[...tg.children].map((t) => t.getComputedTextLength()))
+  const w = Math.max(40 * k, tw + 28 * k)
+  const x = a.bx - w / 2
+  const y = a.by - h / 2
+  const shapes = [['rect', { x, y, width: w, height: h, rx: 10 * k }]]
+  if (withTail) {
+    const below = a.ty > a.by
+    const baseY = below ? y + h - 1 : y + 1
+    const baseX = Math.max(x + 16 * k, Math.min(x + w - 16 * k, a.tx))
+    shapes.unshift(['path', { d: `M${baseX - 9 * k} ${baseY} L${a.tx} ${a.ty} L${baseX + 9 * k} ${baseY} Z`, part: 'tip' }])
+  }
+  // outline around the bubble and its tail as one shape: thick strokes underneath, fills on top hide the seam
+  if (stroke !== 'none' && fill !== 'none') for (const [tag, at] of shapes) g.insertBefore(el(tag, { ...at, fill: stroke, stroke, 'stroke-width': sw * 2, 'stroke-linejoin': 'round' }), tg)
+  for (const [tag, { part, ...at }] of shapes) {
+    const plain = fill === 'none' ? { fill: 'none', stroke, 'stroke-width': stroke === 'none' ? 0 : sw } : { fill }
+    g.insertBefore(el(tag, { ...at, ...plain, 'pointer-events': 'all', 'data-i': i, 'data-part': part ?? 'body' }), tg)
+  }
+  return { x, y, w, h }
+}
+
+function drawArrow(g, a, i) {
+  const { stroke, sw } = paintOf(a)
+  const dx = a.x1 - a.x0
+  const dy = a.y1 - a.y0
+  const len = Math.hypot(dx, dy) || 1
+  const ux = dx / len
+  const uy = dy / len
+  const head = Math.min(len * 0.6, sw * 4.5)
+  const bx = a.x1 - ux * head
+  const by = a.y1 - uy * head
+  const wing = head * 0.55
+  el('line', { x1: a.x0, y1: a.y0, x2: bx + ux, y2: by + uy, stroke, 'stroke-width': sw, 'stroke-linecap': 'round' }, g)
+  el('path', { d: `M${a.x1} ${a.y1} L${bx - uy * wing} ${by + ux * wing} L${bx + uy * wing} ${by - ux * wing} Z`, fill: stroke }, g)
+  el('line', { x1: a.x0, y1: a.y0, x2: a.x1, y2: a.y1, stroke: 'transparent', 'stroke-width': 18 * Math.max(1, px()), 'data-i': i }, g)
+}
+
+// round 0 = 각진 네모, 1 = 동그라미 (and a full-round non-square box is an ellipse, not a pill)
+function shapeGeo(r, round) {
+  if (round >= 0.98) return ['ellipse', { cx: r.x + r.w / 2, cy: r.y + r.h / 2, rx: r.w / 2, ry: r.h / 2 }]
+  const rad = (round * Math.min(r.w, r.h)) / 2
+  return ['rect', { x: r.x, y: r.y, width: r.w, height: r.h, rx: rad, ry: rad }]
+}
+function drawShape(g, a, i) {
+  const { fill, stroke, sw } = paintOf(a)
+  const [tag, geo] = shapeGeo(rectOf(a), a.round ?? 0.12)
+  el(tag, { ...geo, fill, stroke, 'stroke-width': stroke === 'none' ? 0 : sw, ...(fill === 'none' ? {} : { 'data-i': i }) }, g)
+  // an empty shape is picked by its edge (a wide invisible stroke), so the cards inside stay clickable
+  el(tag, { ...geo, fill: 'none', stroke: 'transparent', 'stroke-width': 18 * Math.max(1, px()), 'pointer-events': 'stroke', 'data-i': i }, g)
+}
+
+// lr (렌즈 둥글기): 1 = 원, smaller = 둥근 네모
+const lensBox = (cx, cy, R, lr) => ({ x: cx - R, y: cy - R, width: R * 2, height: R * 2, rx: lr * R, ry: lr * R })
+function drawMagnify(g, a, i) {
+  const { stroke, sw } = paintOf(a)
+  const R = a.R ?? 92
+  const k = a.k ?? 2.9
+  const lr = a.lr ?? 1
+  const r = R / k
+  const dx = a.lx - a.tx
+  const dy = a.ly - a.ty
+  const d = Math.hypot(dx, dy) || 1
+  // distance from the centre to the edge along the connector: a circle at lr=1, a square at lr=0
+  const edge = (s) => s * lr + (1 - lr) * (s / Math.max(Math.abs(dx / d), Math.abs(dy / d)))
+  if (d > edge(R) + edge(r)) el('line', { x1: a.tx + (dx / d) * edge(r), y1: a.ty + (dy / d) * edge(r), x2: a.lx - (dx / d) * edge(R), y2: a.ly - (dy / d) * edge(R), stroke, 'stroke-width': sw * 0.6 }, g)
+  const clip = el('clipPath', { id: `lens-${i}` }, g)
+  el('rect', lensBox(a.lx, a.ly, R, lr), clip)
+  const inner = el('g', { 'clip-path': `url(#lens-${i})` }, g)
+  el('rect', { x: a.lx - R, y: a.ly - R, width: R * 2, height: R * 2, fill: laneFill(a.ty) }, inner)
+  el('use', { href: '#content', transform: `translate(${a.lx} ${a.ly}) scale(${k}) translate(${-a.tx} ${-a.ty})` }, inner)
+  el('rect', { ...lensBox(a.lx, a.ly, R, lr), fill: 'transparent', stroke, 'stroke-width': sw, 'data-i': i, 'data-part': 'lens' }, g)
+  el('rect', { ...lensBox(a.tx, a.ty, r, lr), fill: 'transparent', stroke, 'stroke-width': sw * 0.6, 'data-i': i, 'data-part': 'target' }, g)
+}
+
+function drawMark(g, a, i) {
+  if (a.type === 'spotlight') {
+    const r = rectOf(a)
+    el('rect', { x: r.x, y: r.y, width: r.w, height: r.h, rx: 16, fill: 'none', stroke: 'rgba(255,255,255,0.9)', 'stroke-width': 2, 'pointer-events': 'none' }, g)
+    el('rect', { x: r.x, y: r.y, width: r.w, height: r.h, rx: 16, fill: 'none', stroke: 'transparent', 'stroke-width': 14, 'pointer-events': 'stroke', 'data-i': i }, g)
+  } else if (a.type === 'blur' || a.type === 'erase') {
+    const r = rectOf(a)
+    const clip = el('clipPath', { id: `clip-${i}` }, g)
+    el('rect', { x: r.x, y: r.y, width: r.w, height: r.h, rx: 6 }, clip)
+    const inner = el('g', { 'clip-path': `url(#clip-${i})` }, g)
+    el('rect', { x: r.x, y: r.y, width: r.w, height: r.h, fill: laneFill(r.y + r.h / 2) }, inner)
+    if (a.type === 'blur') el('use', { href: '#content', filter: 'url(#fblur)' }, inner)
+    el('rect', { x: r.x, y: r.y, width: r.w, height: r.h, rx: 6, fill: 'transparent', 'data-i': i }, g)
+  } else if (a.type === 'highlight') {
+    const r = rectOf(a)
+    const { fill, stroke, sw } = paintOf(a)
+    el('rect', { x: r.x, y: r.y, width: r.w, height: r.h, rx: 3, fill, 'fill-opacity': 0.38, stroke, 'stroke-width': stroke === 'none' ? 0 : sw, 'pointer-events': 'all', 'data-i': i }, g)
+  } else if (a.type === 'shape') {
+    drawShape(g, a, i)
+  } else if (a.type === 'arrow') {
+    drawArrow(g, a, i)
+  } else if (a.type === 'counter') {
+    const r = a.r ?? 17
+    const { fill, stroke, sw } = paintOf(a)
+    el('circle', { cx: a.x, cy: a.y, r, fill, stroke, 'stroke-width': stroke === 'none' ? 0 : sw, 'pointer-events': 'all', 'data-i': i }, g)
+    text(String(a.n), { x: a.x, y: a.y + (6 * r) / 17, class: 'anno-n', 'text-anchor': 'middle', style: `font-size:${(15 * r) / 17}px;fill:${inkOn(fill === 'none' ? stroke : fill)}`, 'data-i': i }, g)
+  } else if (isTexty(a)) {
+    return drawTextBox(g, a, i, a.type === 'text')
+  } else if (a.type === 'magnify') {
+    drawMagnify(g, a, i)
+  }
+  return null
+}
+
+// paint order: blur/erase/형광펜 → spotlight dimming → magnifier → shapes → numbers and text on top
+const ORDER = { blur: 0, erase: 0, highlight: 0, spotlight: 1, magnify: 2, shape: 3, arrow: 3, counter: 4, text: 4, label: 4 }
+function renderAnno() {
+  annoLayer.replaceChildren()
+  const list = draft ? [...annos, draft] : annos
+  const under = el('g', {}, annoLayer)
+  const spots = list.filter((a) => a.type === 'spotlight')
+  if (spots.length) {
+    const mask = el('mask', { id: 'spot-mask', maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: VIEW_W, height: VIEW_H }, annoLayer)
+    el('rect', { x: 0, y: 0, width: VIEW_W, height: VIEW_H, fill: '#fff' }, mask)
+    spots.forEach((a) => { const r = rectOf(a); el('rect', { x: r.x, y: r.y, width: r.w, height: r.h, rx: 16, fill: '#000' }, mask) })
+    el('rect', { x: 0, y: 0, width: VIEW_W, height: VIEW_H, fill: 'rgba(12, 16, 28, 0.58)', mask: 'url(#spot-mask)', 'pointer-events': 'none' }, annoLayer)
+  }
+  const over = el('g', {}, annoLayer)
+  const top = el('g', {}, annoLayer) // handles always sit above every mark
+  let selBody = null
+  list.map((a, i) => [a, i]).sort((x, y) => ORDER[x[0].type] - ORDER[y[0].type]).forEach(([a, i]) => {
+    const g = el('g', { class: 'anno-item' }, ORDER[a.type] === 0 ? under : over)
+    const body = drawMark(g, a, i)
+    if (i === selected && a !== draft && !exporting) { drawHandles(top, a, i, body); selBody = body }
+  })
+  if (editor) placeEditor(selBody)
+  syncPaintButtons()
+}
+svg.addEventListener('codemap:zoom', () => { if (selected !== -1) renderAnno() })
+
+// ---- 07 anno-handles: 고른 표시의 하얀 손잡이(편집점), 옮기기, 크기 바꾸기, 둥글리기 ----
+// 손잡이 이름(data-part)
+//   edge:<nw|n|ne|e|se|s|sw|w>  네모 모양(흐리게·지우개·스포트라이트·도형·형광펜)의 변과 모서리
+//   round:<nw|ne|se|sw>          모서리 손잡이 바로 바깥: 도형·돋보기의 모서리를 둥글게 / 각지게
+//   end:0 / end:1                화살표 양 끝,  tip  말풍선이 가리키는 끝
+//   scale:<r|fs|R|k>             가운데를 기준으로 키우고 줄이기 (번호 크기, 글자 크기, 렌즈 크기, 돋보기 배율)
+const POS8 = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']
+const CORNERS = ['nw', 'ne', 'se', 'sw']
+const CURSOR = { nw: 'nwse-resize', se: 'nwse-resize', ne: 'nesw-resize', sw: 'nesw-resize', n: 'ns-resize', s: 'ns-resize', e: 'ew-resize', w: 'ew-resize' }
+// a small rounded-corner arc as the cursor, so it is clear that dragging here rounds the corner
+const ROUND_CURSOR = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"><path d="M4 18V11a7 7 0 0 1 7-7h7" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M4 18V11a7 7 0 0 1 7-7h7" fill="none" stroke="#1b2233" stroke-width="2" stroke-linecap="round"/></svg>')}") 11 11, pointer`
+const at8 = (x, y, w, h, pos) => [x + (pos.includes('w') ? 0 : pos.includes('e') ? w : w / 2), y + (pos.includes('n') ? 0 : pos.includes('s') ? h : h / 2)]
+const outward = (pos) => [pos.includes('w') ? -1 : 1, pos.includes('n') ? -1 : 1]
+
+/** Where the handles go for one mark: [{ x, y, part, cursor, round, zone }] */
+function handleSpots(a, body) {
+  const ring = (x, y, w, h, part, list = POS8) => list.map((pos) => { const [hx, hy] = at8(x, y, w, h, pos); return { x: hx, y: hy, part, cursor: CURSOR[pos] } })
+  const rounders = (x, y, w, h) => CORNERS.map((pos) => { const [hx, hy] = at8(x, y, w, h, pos); const [ox, oy] = outward(pos); return { x: hx + ox * 15 * px(), y: hy + oy * 15 * px(), part: `round:${pos}`, cursor: ROUND_CURSOR, zone: true } })
+  if (isBox(a)) {
+    const r = rectOf(a)
+    const edges = POS8.map((pos) => { const [x, y] = at8(r.x, r.y, r.w, r.h, pos); return { x, y, part: `edge:${pos}`, cursor: CURSOR[pos] } })
+    return a.type === 'shape' ? [...rounders(r.x, r.y, r.w, r.h), ...edges] : edges
+  }
+  if (a.type === 'arrow') return [{ x: a.x0, y: a.y0, part: 'end:0', cursor: 'move', round: true }, { x: a.x1, y: a.y1, part: 'end:1', cursor: 'move', round: true }]
+  if (a.type === 'counter') { const r = (a.r ?? 17) + 4; return ring(a.x - r, a.y - r, r * 2, r * 2, 'scale:r') }
+  if (isTexty(a) && body) {
+    const spots = ring(body.x, body.y, body.w, body.h, 'scale:fs')
+    return a.type === 'text' ? [...spots, { x: a.tx, y: a.ty, part: 'tip', cursor: 'move', round: true }] : spots
+  }
+  if (a.type === 'magnify') {
+    const R = a.R ?? 92
+    const t = R / (a.k ?? 2.9)
+    return [...rounders(a.lx - R, a.ly - R, R * 2, R * 2), ...ring(a.lx - R, a.ly - R, R * 2, R * 2, 'scale:R'), ...ring(a.tx - t, a.ty - t, t * 2, t * 2, 'scale:k', ['n', 'e', 's', 'w'])]
+  }
+  return []
+}
+
+function drawHandles(parent, a, i, body) {
+  const s = 9 * px() // visible size: 9 screen px at any zoom
+  const hit = 24 * px() // finger-sized grab area
+  const g = el('g', { class: 'anno-handles' }, parent)
+  for (const h of handleSpots(a, body)) {
+    // 둥글리기 영역 has no mark of its own: only the cursor changes there (drawn first, so size handles win)
+    if (h.zone) { el('rect', { x: h.x - hit * 0.6, y: h.y - hit * 0.6, width: hit * 1.2, height: hit * 1.2, fill: 'transparent', 'data-i': i, 'data-part': h.part, style: `cursor:${h.cursor}` }, g); continue }
+    if (h.round) el('circle', { cx: h.x, cy: h.y, r: s * 0.62, class: 'anno-handle', 'stroke-width': px() }, g)
+    else el('rect', { x: h.x - s / 2, y: h.y - s / 2, width: s, height: s, rx: 1.5 * px(), class: 'anno-handle', 'stroke-width': px() }, g)
+    el('rect', { x: h.x - hit / 2, y: h.y - hit / 2, width: hit, height: hit, fill: 'transparent', 'data-i': i, 'data-part': h.part, style: `cursor:${h.cursor}` }, g)
+  }
+}
+
+// moving a whole mark, one part of a two-part one (말풍선 꼬리 / 돋보기 대상), a box edge or an arrow end
+function shift(a, part, dx, dy) {
+  if (part?.startsWith('edge:')) {
+    const pos = part.slice(5)
+    if (pos.includes('w')) a.x0 += dx
+    if (pos.includes('e')) a.x1 += dx
+    if (pos.includes('n')) a.y0 += dy
+    if (pos.includes('s')) a.y1 += dy
+    return
+  }
+  if (part === 'end:0') { a.x0 += dx; a.y0 += dy; return }
+  if (part === 'end:1') { a.x1 += dx; a.y1 += dy; return }
+  const move = (kx, ky) => { a[kx] += dx; a[ky] += dy }
+  if (a.type === 'counter') move('x', 'y')
+  else if (isTexty(a)) a.type === 'text' && part === 'tip' ? move('tx', 'ty') : move('bx', 'by')
+  else if (a.type === 'magnify') part === 'target' ? move('tx', 'ty') : move('lx', 'ly')
+  else { move('x0', 'y0'); move('x1', 'y1') }
+}
+
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
+// scale handles: size follows the pointer's distance from the centre, relative to where the drag began
+const SCALE = {
+  r: { centre: (a) => [a.x, a.y], get: (a) => a.r ?? 17, set: (a, v) => { a.r = clamp(v, 10, 70) } },
+  fs: { centre: (a) => [a.bx, a.by], get: (a) => a.fs ?? 14, set: (a, v) => { a.fs = clamp(v, 9, 56) } },
+  R: { centre: (a) => [a.lx, a.ly], get: (a) => a.R ?? 92, set: (a, v) => { a.R = clamp(v, 40, 260) } },
+  // the small target box sets the zoom: a smaller box means a stronger magnifier
+  k: { centre: (a) => [a.tx, a.ty], get: (a) => (a.R ?? 92) / (a.k ?? 2.9), set: (a, v) => { const R = a.R ?? 92; a.k = R / clamp(v, R / 6, R / 1.5) } },
+}
+function beginScale(a, part, p) {
+  const s = SCALE[part.slice(6)]
+  const [cx, cy] = s.centre(a)
+  return { s, cx, cy, base: s.get(a), d0: Math.max(4, Math.hypot(p.x - cx, p.y - cy)) }
+}
+function applyScale(a, sc, p) {
+  sc.s.set(a, sc.base * (Math.hypot(p.x - sc.cx, p.y - sc.cy) / sc.d0))
+}
+
+// 둥글리기: dragging toward the inside rounds the corner more, toward the outside makes it squarer
+function beginRound(a, part, p) {
+  const [ox, oy] = outward(part.slice(6))
+  const key = a.type === 'magnify' ? 'lr' : 'round'
+  const span = a.type === 'magnify' ? a.R ?? 92 : Math.max(8, Math.min(rectOf(a).w, rectOf(a).h) / 2)
+  return { key, ux: -ox / Math.SQRT2, uy: -oy / Math.SQRT2, x0: p.x, y0: p.y, base: a[key] ?? (key === 'lr' ? 1 : 0.12), span }
+}
+function applyRound(a, rd, p) {
+  const along = (p.x - rd.x0) * rd.ux + (p.y - rd.y0) * rd.uy
+  a[rd.key] = clamp(rd.base + along / rd.span, rd.key === 'lr' ? 0.08 : 0, 1)
+}
+
+// Shift while drawing: 정사각형·정원, 화살표는 45°씩
+function constrain(d, p) {
+  const dx = p.x - d.x0
+  const dy = p.y - d.y0
+  if (d.type === 'arrow') {
+    const ang = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4)
+    const len = Math.hypot(dx, dy)
+    return { x: d.x0 + Math.cos(ang) * len, y: d.y0 + Math.sin(ang) * len }
+  }
+  const side = Math.max(Math.abs(dx), Math.abs(dy))
+  return { x: d.x0 + Math.sign(dx || 1) * side, y: d.y0 + Math.sign(dy || 1) * side }
+}
+
+// ---- 08 anno-input: 누르기·끌기·손잡이, 새로 만든 표시는 손잡이가 보이게 골라 둠, 글 고치기 ----
+// 어느 도구에서든 그린 표시를 누르면 골라진다.
+// Double press is detected here, not with 'dblclick': renderAnno() replaces the pressed element on pointerdown,
+// so the browser never fires click/dblclick on it. This also gives phones a double tap.
+let lastPress = null
+let editor = null // { input, i, isNew, orig } while a 말풍선·글상자 is being typed into
+const DRAG_TYPES = ['blur', 'erase', 'spotlight', 'shape', 'highlight', 'arrow']
+const PAINTED = ['shape', 'highlight', 'arrow', 'text', 'magnify']
+
+function pick(ev, hitEl, p) {
+  ev.preventDefault()
+  const i = Number(hitEl.dataset.i)
+  const part = hitEl.dataset.part
+  const again = lastPress && lastPress.i === i && ev.timeStamp - lastPress.t < 450 && Math.hypot(ev.clientX - lastPress.x, ev.clientY - lastPress.y) < 8
+  lastPress = again ? null : { i, t: ev.timeStamp, x: ev.clientX, y: ev.clientY }
+  selected = i
+  if (again && isTexty(annos[i]) && !part?.startsWith('scale:') && part !== 'tip') { renderAnno(); editText(i, false); return }
+  drag = { i, part, x: p.x, y: p.y, moved: false, scale: part?.startsWith('scale:') ? beginScale(annos[i], part, p) : null, round: part?.startsWith('round:') ? beginRound(annos[i], part, p) : null }
+  svg.setPointerCapture(ev.pointerId)
+  renderAnno()
+}
+
+svg.addEventListener('pointerdown', (ev) => {
+  if (!ev.isPrimary || ev.button > 0 || pinch || editMode) return
+  const p = toMap(ev)
+  const hitEl = ev.target.closest?.('[data-i]')
+  if (hitEl) return pick(ev, hitEl, p)
+  if (annoTool === 'select') { lastPress = null; if (selected !== -1) { selected = -1; renderAnno() } return }
+  ev.preventDefault()
+  svg.setPointerCapture(ev.pointerId)
+  if (annoTool === 'counter' || annoTool === 'label') {
+    commit()
+    annos.push(annoTool === 'counter'
+      ? { type: 'counter', x: p.x, y: p.y, n: nextCounter(), ...newPaint('counter') }
+      : { type: 'label', bx: p.x, by: p.y, text: '', ...newPaint('label') })
+    selected = annos.length - 1
+    persist()
+    renderAnno()
+    if (annoTool === 'label') editText(selected, true)
+    return
+  }
+  if (annoTool === 'text') draft = { type: 'text', tx: p.x, ty: p.y, bx: p.x + 70, by: p.y - 60, text: '' }
+  else if (annoTool === 'magnify') draft = { type: 'magnify', tx: p.x, ty: p.y, lx: p.x + 170, ly: p.y - 40 }
+  else if (DRAG_TYPES.includes(annoTool)) draft = { type: annoTool, x0: p.x, y0: p.y, x1: p.x, y1: p.y, ...(annoTool === 'shape' ? { round: 0.12 } : {}) }
+  if (draft && PAINTED.includes(draft.type)) Object.assign(draft, newPaint(draft.type))
+  renderAnno()
+})
+
+svg.addEventListener('pointermove', (ev) => {
+  if (!ev.isPrimary) return
+  const p = toMap(ev)
+  if (drag) {
+    const dx = p.x - drag.x
+    const dy = p.y - drag.y
+    if (Math.abs(dx) + Math.abs(dy) < 1) return
+    if (!drag.moved) commit() // one undo step per drag
+    if (drag.scale) applyScale(annos[drag.i], drag.scale, p)
+    else if (drag.round) applyRound(annos[drag.i], drag.round, p)
+    else shift(annos[drag.i], drag.part, dx, dy)
+    drag.x = p.x
+    drag.y = p.y
+    drag.moved = true
+    renderAnno()
+    return
+  }
+  if (!draft) return
+  if (draft.type === 'text') { draft.bx = p.x; draft.by = p.y; draft.dragged = Math.hypot(p.x - draft.tx, p.y - draft.ty) > 12 }
+  else if (draft.type === 'magnify') { draft.lx = p.x; draft.ly = p.y; draft.dragged = Math.hypot(p.x - draft.tx, p.y - draft.ty) > 12 }
+  else { const q = ev.shiftKey ? constrain(draft, p) : p; draft.x1 = q.x; draft.y1 = q.y }
+  renderAnno()
+})
+
+function endPointer() {
+  if (drag) {
+    const a = annos[drag.i]
+    if (a && isBox(a)) normalise(a)
+    if (drag.moved) persist()
+    drag = null
+    renderAnno()
+    return
+  }
+  if (!draft) return
+  const a = draft
+  draft = null
+  if (a.type === 'text' || a.type === 'magnify') {
+    if (!a.dragged && a.type === 'text') { a.bx = a.tx + 70; a.by = a.ty - 60 }
+    if (!a.dragged && a.type === 'magnify') { a.lx = a.tx + 170; a.ly = a.ty - 40 }
+    delete a.dragged
+  } else if (a.type === 'arrow') {
+    if (Math.hypot(a.x1 - a.x0, a.y1 - a.y0) < 10) { renderAnno(); return } // a tap, not a drag
+  } else {
+    const r = rectOf(a)
+    if (r.w < 8 || r.h < 8) { renderAnno(); return }
+    normalise(a)
+  }
+  commit()
+  annos.push(a)
+  selected = annos.length - 1 // stays picked with its handles showing, so it can be moved or resized right away
+  persist()
+  renderAnno()
+  if (a.type === 'text') editText(selected, true)
+}
+svg.addEventListener('pointerup', endPointer)
+svg.addEventListener('pointercancel', () => { draft = null; drag = null; renderAnno() })
+
+// 말풍선·글상자 글쓰기: a transparent textarea sits exactly on the real box, so typing looks like the finished mark.
+// Enter 끝, Shift+Enter 줄바꿈, Esc 취소. Enter while a Korean syllable is still being composed does nothing.
+function editText(i, isNew) {
+  closeEditor(true)
+  const a = annos[i]
+  if (!isNew) commit()
+  selected = i
+  const input = document.createElement('textarea')
+  input.className = 'anno-input'
+  input.value = a.text
+  input.wrap = 'off'
+  input.rows = 1
+  input.placeholder = PLACEHOLDER[a.type]
+  input.setAttribute('aria-label', PLACEHOLDER[a.type])
+  document.body.appendChild(input)
+  editor = { input, i, isNew, orig: a.text }
+  renderAnno() // hides the svg text and places the textarea
+  input.focus({ preventScroll: true }) // the textarea is position:fixed over the box; never let focus scroll the page
+  input.setSelectionRange(input.value.length, input.value.length)
+  input.addEventListener('keydown', (ev) => {
+    if (ev.isComposing || ev.keyCode === 229) return
+    if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); closeEditor(true) }
+    if (ev.key === 'Escape') { ev.preventDefault(); closeEditor(false) }
+  })
+  input.addEventListener('input', () => { a.text = input.value; renderAnno() })
+  input.addEventListener('blur', () => closeEditor(true))
+}
+// called from renderAnno with the box just drawn, in map units
+function placeEditor(body) {
+  const a = annos[editor.i]
+  if (!body || !a) return
+  const m = svg.getScreenCTM()
+  const z = m.a
+  const k = (a.fs ?? 14) / 14
+  Object.assign(editor.input.style, {
+    left: `${m.e + body.x * z}px`,
+    top: `${m.f + body.y * z}px`,
+    width: `${body.w * z}px`,
+    height: `${body.h * z}px`,
+    fontSize: `${14 * k * z}px`,
+    lineHeight: `${20 * k * z}px`,
+    paddingTop: `${7 * k * z}px`,
+    color: inkOn(paintOf(a).fill),
+  })
+}
+function closeEditor(keep) {
+  if (!editor) return
+  const { input, i, isNew, orig } = editor
+  editor = null
+  input.remove()
+  const a = annos[i]
+  if (a && !keep) { if (isNew) a.text = ''; else a.text = orig }
+  if (a) a.text = a.text.replace(/\s+$/, '')
+  if (a && !a.text.trim()) { annos.splice(i, 1); selected = -1 }
+  persist()
+  renderAnno()
+}
+
+// ---- 09 anno-tools: 도구 줄, 색, 되돌리기, 지우기, 단축키, 빠른 설명 풍선 ----
+const toolBtns = [...document.querySelectorAll('[data-tool]')]
+const toolHelp = document.getElementById('tool-help')
+function setTool(t) {
+  annoTool = t
+  closeEditor(true)
+  closePaint()
+  toolBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tool === t)))
+  toolHelp.textContent = TOOLS[t][1]
+  svg.classList.toggle('drawing', t !== 'select')
+  // drawing tools need the finger for drawing; the select tool keeps one-finger panning
+  scroller.style.touchAction = t === 'select' ? 'pan-x pan-y' : 'none'
+  syncPaintButtons()
+}
+toolBtns.forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)))
+
+document.getElementById('anno-undo').addEventListener('click', undo)
+
+function removeSelected() {
+  commit()
+  annos.splice(selected, 1)
+  selected = -1
+  persist()
+  renderAnno()
+}
+const clearBtn = document.getElementById('anno-clear')
+let clearArmed = null
+clearBtn.addEventListener('click', () => {
+  if (selected !== -1) return removeSelected()
+  if (!annos.length) return
+  if (!clearArmed) { // no confirm() in the viewer: a second tap within 3 s clears everything
+    clearBtn.classList.add('armed')
+    toast('한 번 더 누르면 표시를 모두 지워요')
+    clearArmed = setTimeout(() => { clearArmed = null; clearBtn.classList.remove('armed') }, 3000)
+    return
+  }
+  clearTimeout(clearArmed)
+  clearArmed = null
+  clearBtn.classList.remove('armed')
+  commit()
+  annos = []
+  persist()
+  renderAnno()
+})
+
+document.addEventListener('keydown', (ev) => {
+  if (editor || editMode || ev.target.closest?.('input, textarea') || mode === 'tall') return
+  const mod = ev.metaKey || ev.ctrlKey
+  if (selected !== -1 && annos[selected]) {
+    const a = annos[selected]
+    if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); removeSelected(); return }
+    if (ev.key === 'Enter' && isTexty(a)) { ev.preventDefault(); editText(selected, false); return }
+    if (mod && ev.key.toLowerCase() === 'd') { ev.preventDefault(); duplicate(); return }
+    const nudge = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]
+    if (nudge) {
+      ev.preventDefault()
+      const k = ev.shiftKey ? 10 : 1
+      commit()
+      shift(a, isTexty(a) ? 'body' : a.type === 'magnify' ? 'lens' : undefined, nudge[0] * k, nudge[1] * k)
+      persist(); renderAnno(); return
+    }
+    if (ev.key === 'Escape') { selected = -1; renderAnno(); return }
+  }
+  if (mod && ev.key.toLowerCase() === 'z') { ev.preventDefault(); undo() }
+  if (mod || ev.altKey || ev.shiftKey) return
+  const key = KEY_TOOL[ev.key.toLowerCase()]
+  if (key) setTool(key)
+  if (ev.key === 'Escape') setTool('select')
+})
+
+// 빠른 설명 풍선: the browser's own title tooltip waits about a second and can't be sped up,
+// so the title moves into data-tip and this one shows after 150 ms (mouse hover or keyboard focus).
+const tip = document.createElement('div')
+tip.className = 'tip'
+tip.setAttribute('role', 'tooltip')
+tip.hidden = true
+document.body.appendChild(tip)
+let tipTimer = null
+function showTip(btn) {
+  tip.textContent = btn.dataset.tip
+  tip.hidden = false
+  const b = btn.getBoundingClientRect()
+  const w = tip.offsetWidth
+  tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2))}px`
+  tip.style.top = `${b.bottom + 8}px`
+}
+const hideTip = () => { clearTimeout(tipTimer); tip.hidden = true }
+for (const btn of document.querySelectorAll('#toolrow button, #edit-toggle')) {
+  const label = btn.getAttribute('title') || btn.getAttribute('aria-label')
+  if (!label) continue
+  btn.dataset.tip = label
+  btn.removeAttribute('title')
+  btn.addEventListener('pointerenter', (ev) => {
+    if (ev.pointerType !== 'mouse') return // on touch a tap is a press, not a hover
+    clearTimeout(tipTimer)
+    tipTimer = setTimeout(() => showTip(btn), tip.hidden ? 150 : 0)
+  })
+  btn.addEventListener('pointerleave', hideTip)
+  btn.addEventListener('pointerdown', hideTip)
+  btn.addEventListener('focus', () => { if (btn.matches(':focus-visible')) showTip(btn) })
+  btn.addEventListener('blur', hideTip)
+}
+addEventListener('scroll', hideTip, { passive: true })
+
+// ---- 10 anno-paint: 채우기·선(색, 두께) 버튼과 고르는 창 ----
+// 고른 표시가 있으면 그 표시를, 없으면 지금 도구로 다음에 그릴 표시의 기본값을 바꾼다(이 브라우저에 기억).
+// 고르기 도구에 아무것도 안 골랐으면 모든 표시의 바탕색(분홍 등)을 바꾼다.
+var fillBtn = document.getElementById('fill-btn')
+var strokeBtn = document.getElementById('stroke-btn')
+var paintPop = document.getElementById('paint-pop')
+const COLORS = [['none', '없음'], [PALETTE[0], '분홍'], [PALETTE[1], '노랑'], [PALETTE[2], '파랑'], [PALETTE[3], '초록'], ['#ffffff', '흰색'], [INK, '검정']]
+const WIDTHS = [[2, '얇게'], [4, '보통'], [7, '굵게']]
+
+function paintTarget() {
+  const a = annos[selected]
+  if (a) return PAINT_DEFAULTS[a.type] ? { a, type: a.type, cur: paintOf(a) } : { off: true }
+  if (PAINT_DEFAULTS[annoTool]) return { tool: annoTool, type: annoTool, cur: newPaint(annoTool) }
+  return { accent: true, cur: { fill: color, stroke: color, sw: 4 } }
+}
+
+function syncPaintButtons() {
+  if (!fillBtn) return
+  const t = paintTarget()
+  const canFill = !t.off && (t.accent || HAS_FILL.includes(t.type))
+  const canStroke = !t.off && (t.accent || HAS_STROKE.includes(t.type))
+  fillBtn.disabled = !canFill
+  strokeBtn.disabled = !canStroke
+  const fill = canFill ? t.cur.fill : 'none'
+  const stroke = canStroke ? t.cur.stroke : 'none'
+  fillBtn.querySelector('i').style.setProperty('--c', fill === 'none' ? 'transparent' : fill)
+  fillBtn.classList.toggle('is-none', fill === 'none')
+  strokeBtn.querySelector('i').style.setProperty('--c', stroke === 'none' ? 'transparent' : stroke)
+  strokeBtn.classList.toggle('is-none', stroke === 'none')
+}
+
+function applyPaint(role, value) {
+  const t = paintTarget()
+  if (t.a) {
+    commit()
+    t.a[role] = value
+    persist()
+    renderAnno()
+  } else if (t.tool) {
+    prefs[t.tool] = { ...(prefs[t.tool] ?? {}), [role]: value }
+    store.set('prefs', JSON.stringify(prefs))
+  } else if (t.accent && value !== 'none' && role !== 'sw') {
+    color = value
+  }
+  syncPaintButtons()
+  openPaint(role === 'sw' ? 'stroke' : role) // refresh the ticks
+}
+
+function openPaint(role) {
+  const t = paintTarget()
+  const btn = role === 'fill' ? fillBtn : strokeBtn
+  // 화살표·돋보기 always need a line; the accent color can't be "none"
+  const noNone = t.accent || (role === 'stroke' && (t.type === 'arrow' || t.type === 'magnify'))
+  const cur = t.cur[role]
+  const swatches = COLORS.filter(([c]) => !(noNone && c === 'none'))
+    .map(([c, name]) => `<button class="pc${c === 'none' ? ' none' : ''}" data-v="${c}" aria-label="${name}" aria-pressed="${c === cur}" style="--c:${c === 'none' ? 'transparent' : c}"></button>`).join('')
+  const widths = role === 'stroke' && !t.accent
+    ? `<div class="pw">${WIDTHS.map(([w, name]) => `<button data-w="${w}" aria-label="${name}" aria-pressed="${w === t.cur.sw}"><svg viewBox="0 0 28 12"><path d="M3 6h22" stroke-width="${w * 0.7}"/></svg>${name}</button>`).join('')}</div>`
+    : ''
+  paintPop.innerHTML = `<p>${role === 'fill' ? '채우기' : '선'}${t.a ? '' : t.tool ? ` · 다음 ${TOOL_NAME[t.tool]} 기본값` : ' · 바탕색'}</p><div class="ps">${swatches}</div>${widths}`
+  paintPop.dataset.role = role
+  paintPop.hidden = false
+  const b = btn.getBoundingClientRect()
+  paintPop.style.left = `${Math.max(8, Math.min(innerWidth - paintPop.offsetWidth - 8, b.left))}px`
+  paintPop.style.top = `${b.bottom + 8}px`
+  for (const sw of paintPop.querySelectorAll('[data-v]')) sw.addEventListener('click', () => applyPaint(role, sw.dataset.v))
+  for (const w of paintPop.querySelectorAll('[data-w]')) w.addEventListener('click', () => applyPaint('sw', Number(w.dataset.w)))
+}
+function closePaint() { if (paintPop) paintPop.hidden = true }
+const TOOL_NAME = { counter: '번호', text: '말풍선', label: '글상자', arrow: '화살표', shape: '도형', highlight: '형광펜', magnify: '돋보기' }
+
+fillBtn.addEventListener('click', () => (paintPop.hidden || paintPop.dataset.role !== 'fill' ? openPaint('fill') : closePaint()))
+strokeBtn.addEventListener('click', () => (paintPop.hidden || paintPop.dataset.role !== 'stroke' ? openPaint('stroke') : closePaint()))
+// the popover must not steal the selection: keep pointer presses inside it from reaching the map
+paintPop.addEventListener('pointerdown', (ev) => ev.stopPropagation())
+document.addEventListener('pointerdown', (ev) => { if (!paintPop.hidden && !ev.target.closest('#paint-pop, #fill-btn, #stroke-btn')) closePaint() })
+document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !paintPop.hidden) { ev.stopPropagation(); closePaint() } }, true)
+addEventListener('resize', closePaint)
+
+// ---- 07 export: 캡처(PNG + 클립보드)와 PDF(A4 가로 한 장) ----
+let exporting = false
+const toastEl = document.getElementById('toast')
+let toastTimer = null
+function toast(msg) {
+  toastEl.textContent = msg
+  toastEl.hidden = false
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => { toastEl.hidden = true }, 2600)
+}
+
+const STYLE_PROPS = ['fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'font-family', 'font-size', 'font-weight', 'letter-spacing', 'writing-mode', 'text-anchor', 'dominant-baseline', 'display', 'visibility']
+/** The map as a standalone SVG: CSS variables and classes resolved into inline styles, so it draws the same as an image. */
+function standaloneSvg(scale) {
+  exporting = true
+  const keepSel = selected
+  selected = -1
+  renderAnno()
+  const clone = svg.cloneNode(true)
+  const src = [svg, ...svg.querySelectorAll('*')]
+  const dst = [clone, ...clone.querySelectorAll('*')]
+  src.forEach((node, i) => {
+    const cs = getComputedStyle(node)
+    const style = STYLE_PROPS.map((k) => `${k}:${cs.getPropertyValue(k)}`).join(';')
+    dst[i].setAttribute('style', `${style};animation:none;transition:none`)
+    dst[i].removeAttribute('class')
+  })
+  clone.querySelector('#edit-layer')?.replaceChildren() // 편집 손잡이는 캡처에 넣지 않음
+  clone.setAttribute('xmlns', NS)
+  clone.setAttribute('width', String(VIEW_W * scale))
+  clone.setAttribute('height', String(VIEW_H * scale))
+  selected = keepSel
+  exporting = false
+  renderAnno()
+  return new XMLSerializer().serializeToString(clone)
+}
+async function renderPng(scale = 2) {
+  const img = new Image()
+  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(standaloneSvg(scale))}`
+  await img.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = VIEW_W * scale
+  canvas.height = VIEW_H * scale
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = getComputedStyle(document.body).backgroundColor
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+  ctx.drawImage(img, 0, 0)
+  return canvas
+}
+/** claude.ai viewer: ask through the downloads capability; a plain file on disk: an ordinary download link. */
+async function saveFile(filename, blob) {
+  const dl = window.claude?.use ? await window.claude.use('downloads') : null
+  if (dl) {
+    try {
+      await dl.save({ filename, data: blob })
+      return 'saved'
+    } catch (error) {
+      if (error?.code === 'declined') return 'declined'
+      console.warn('[save]', error?.code, error?.message)
+      return 'failed'
+    }
+  }
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 4000)
+  return 'saved'
+}
+const toBlob = (canvas, type) => new Promise((ok) => canvas.toBlob(ok, type))
+
+document.getElementById('cap-png').addEventListener('click', async () => {
+  closeEditor(true)
+  try {
+    const canvas = await renderPng(2)
+    const blob = await toBlob(canvas, 'image/png')
+    let copied = false
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+      copied = true
+    } catch { /* some viewers refuse image clipboard writes; the file save still works */ }
+    const saved = await saveFile(`${DATA.fileName || DATA.title}.png`, blob)
+    toast(copied && saved === 'saved' ? '이미지를 복사하고 저장했어요' : copied ? '이미지를 복사했어요' : saved === 'saved' ? '이미지를 저장했어요' : saved === 'declined' ? '저장을 취소했어요' : '여기서는 저장할 수 없어요')
+  } catch (error) {
+    console.error('[capture]', error)
+    toast('캡처하지 못했어요. 다시 해 주세요.')
+  }
+})
+
+let jspdfReady = null
+const loadJsPdf = () =>
+  (jspdfReady ??= new Promise((ok, fail) => {
+    const s = document.createElement('script')
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'
+    s.onload = () => ok(window.jspdf.jsPDF)
+    s.onerror = () => { jspdfReady = null; fail(new Error('jsPDF load failed')) }
+    document.head.appendChild(s)
+  }))
+document.getElementById('cap-pdf').addEventListener('click', async () => {
+  closeEditor(true)
+  toast('PDF를 만드는 중…')
+  try {
+    const [JsPDF, canvas] = await Promise.all([loadJsPdf(), renderPng(2)])
+    // A4 landscape with a small margin, the map scaled to fit
+    const pdf = new JsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' })
+    const pw = pdf.internal.pageSize.getWidth()
+    const ph = pdf.internal.pageSize.getHeight()
+    const m = 24
+    const k = Math.min((pw - m * 2) / canvas.width, (ph - m * 2) / canvas.height)
+    const w = canvas.width * k
+    const h = canvas.height * k
+    pdf.addImage(canvas.toDataURL('image/png'), 'PNG', (pw - w) / 2, (ph - h) / 2, w, h)
+    const saved = await saveFile(`${DATA.fileName || DATA.title}.pdf`, pdf.output('blob'))
+    toast(saved === 'saved' ? 'PDF를 저장했어요' : saved === 'declined' ? '저장을 취소했어요' : '여기서는 저장할 수 없어요')
+  } catch (error) {
+    console.error('[pdf]', error)
+    toast('PDF를 만들지 못했어요. 인터넷 연결을 확인해 주세요.')
+  }
+})
+
+// ---- 12 edit-model: 코드지도 편집(톱니바퀴)의 데이터 쪽: 되돌리기, 저장, 경로로 글 읽고 쓰기, 칸을 옮길 때 선 끝 따라가기 ----
+var editMode = false
+const editHistory = []
+function editCommit() {
+  editHistory.push(JSON.stringify(DATA))
+  if (editHistory.length > 60) editHistory.shift()
+}
+// put a snapshot back without replacing the arrays every other file holds on to
+function replaceData(json) {
+  const d = JSON.parse(json)
+  for (const k of ['lanes', 'nodes', 'edges', 'steps', 'groups', 'decisions']) {
+    if (!d[k] && !DATA[k]) continue
+    DATA[k] ??= []
+    DATA[k].splice(0, DATA[k].length, ...(d[k] ?? []))
+  }
+}
+const saveMap = () => store.set('map', JSON.stringify(DATA))
+
+// "nodes.3.lines.1" → the value at that place in DATA (a card line may be { t, strong })
+const getPath = (path) => path.split('.').reduce((o, k) => o?.[k], DATA)
+function setPath(path, value) {
+  const keys = path.split('.')
+  const last = keys.pop()
+  const o = keys.reduce((x, k) => x[k], DATA)
+  if (o[last] && typeof o[last] === 'object') o[last].t = value
+  else o[last] = value
+}
+
+// ---- 선 끝 따라가기 ----
+// Edges are orthogonal SVG paths (M/H/V/L). When a card moves or changes size, any edge end that sat on it is
+// moved with it, and the next corner is adjusted so the line stays made of straight horizontal/vertical runs.
+function parsePath(d) {
+  const pts = []
+  let x = 0
+  let y = 0
+  for (const [, cmd, a, b] of d.matchAll(/([MLHV])\s*(-?[\d.]+)(?:[\s,]+(-?[\d.]+))?/g)) {
+    if (cmd === 'H') x = +a
+    else if (cmd === 'V') y = +a
+    else { x = +a; y = +b }
+    pts.push([x, y])
+  }
+  return pts
+}
+function toPath(pts) {
+  const r = (v) => Math.round(v * 10) / 10
+  return pts.map(([x, y], i) => {
+    if (!i) return `M${r(x)} ${r(y)}`
+    const [px, py] = pts[i - 1]
+    if (Math.abs(py - y) < 0.05) return `H${r(x)}`
+    if (Math.abs(px - x) < 0.05) return `V${r(y)}`
+    return `L${r(x)} ${r(y)}`
+  }).join(' ')
+}
+const inBox = ([x, y], b, m = 8) => x > b.x - m && x < b.x + b.w + m && y > b.y - m && y < b.y + b.h + m
+// a point near a side keeps its distance to that side; one in between keeps its relative place
+function remapAxis(v, o0, olen, n0, nlen) {
+  if (Math.abs(v - o0) < 8) return n0 + (v - o0)
+  if (Math.abs(v - (o0 + olen)) < 8) return n0 + nlen + (v - o0 - olen)
+  return n0 + ((v - o0) * nlen) / (olen || 1)
+}
+function moveEnd(pts, idx, np) {
+  const ni = idx === 0 ? 1 : pts.length - 2
+  const [px, py] = pts[idx]
+  const q = pts[ni]
+  const horiz = Math.abs(py - q[1]) < 0.5
+  const vert = Math.abs(px - q[0]) < 0.5
+  pts[idx] = np
+  if (pts.length === 2) {
+    const [a, b] = pts
+    if (horiz && Math.abs(a[1] - b[1]) >= 0.5) { const mx = (a[0] + b[0]) / 2; pts.splice(1, 0, [mx, a[1]], [mx, b[1]]) }
+    else if (vert && Math.abs(a[0] - b[0]) >= 0.5) { const my = (a[1] + b[1]) / 2; pts.splice(1, 0, [a[0], my], [b[0], my]) }
+  } else if (horiz) q[1] = np[1]
+  else if (vert) q[0] = np[0]
+}
+function remapEdges(o, n) {
+  for (const e of EDGES) {
+    const pts = parsePath(e.d)
+    if (pts.length < 2) continue
+    let changed = false
+    for (const end of ['start', 'end']) {
+      const idx = end === 'start' ? 0 : pts.length - 1
+      if (!inBox(pts[idx], o)) continue
+      moveEnd(pts, idx, [remapAxis(pts[idx][0], o.x, o.w, n.x, n.w), remapAxis(pts[idx][1], o.y, o.h, n.y, n.h)])
+      changed = true
+    }
+    if (changed) e.d = toPath(pts)
+  }
+}
+
+// the box a card really takes on screen (it may be taller than n.h when its text needs room)
+function nodeBox(n) {
+  const card = nodeEls[n.id]?.querySelector('.card')
+  return { x: n.x, y: n.y, w: nodeW(n), h: card ? Number(card.getAttribute('height')) : n.h }
+}
+// what can be picked in 편집, by data-item path
+function itemBox(path) {
+  const [kind, i] = path.split('.')
+  const o = DATA[kind]?.[i]
+  if (!o) return null
+  if (kind === 'nodes') return nodeBox(o)
+  if (kind === 'groups') return { x: o.x, y: o.y, w: o.w, h: o.h }
+  if (kind === 'decisions') return { x: o.cx - o.r, y: o.cy - o.r, w: o.r * 2, h: o.r * 2 }
+  const chip = content.querySelector(`[data-item="${path}"] .chip-bg`)
+  if (!chip) return null
+  const b = chip.getBBox()
+  return { x: b.x, y: b.y, w: b.width, h: b.height }
+}
+
+// ---- 13 edit-input: 코드지도 편집에서 누르기·끌기·크기 조절, 두 번 눌러 글 고치기 ----
+// 칸·묶음 상자는 끌어 옮기고 손잡이로 크기를 바꾼다. 마름모·꼬리표는 끌어 옮긴다. 글은 두 번 누르면 그 자리에서 고친다.
+const editLayer = el('g', { id: 'edit-layer' })
+let esel = null // data-item path of the picked thing, e.g. "nodes.3"
+let edrag = null
+let field = null // { input, path, orig } while a text is being typed
+let lastEditPress = null
+const RESIZABLE = ['nodes', 'groups']
+
+function renderEditHandles() {
+  editLayer.replaceChildren()
+  if (!editMode || !esel || exporting) return
+  const b = itemBox(esel)
+  if (!b) return
+  el('rect', { x: b.x - 4 * px(), y: b.y - 4 * px(), width: b.w + 8 * px(), height: b.h + 8 * px(), rx: 6 * px(), class: 'edit-sel', 'stroke-width': 1.5 * px() }, editLayer)
+  if (!RESIZABLE.includes(esel.split('.')[0])) return
+  const s = 9 * px()
+  const hit = 24 * px()
+  for (const pos of POS8) {
+    const [x, y] = at8(b.x, b.y, b.w, b.h, pos)
+    el('rect', { x: x - s / 2, y: y - s / 2, width: s, height: s, rx: 1.5 * px(), class: 'anno-handle', 'stroke-width': px() }, editLayer)
+    el('rect', { x: x - hit / 2, y: y - hit / 2, width: hit, height: hit, fill: 'transparent', 'data-ehandle': pos, style: `cursor:${CURSOR[pos]}` }, editLayer)
+  }
+}
+svg.addEventListener('codemap:zoom', () => { if (editMode) renderEditHandles() })
+
+// after any change: redraw, keep the text being typed hidden under its input, save
+function afterEdit(textChanged) {
+  drawMap()
+  if (shownId) nodeEls[shownId]?.classList.add('on')
+  if (field) content.querySelector(`[data-edit="${field.path}"]`)?.setAttribute('visibility', 'hidden')
+  renderEditHandles()
+  saveMap()
+  if (textChanged) refreshPanels()
+}
+
+function moveItem(path, dx, dy) {
+  const [kind, i] = path.split('.')
+  const o = DATA[kind][i]
+  if (kind === 'nodes' || kind === 'decisions') {
+    const before = itemBox(path)
+    if (kind === 'nodes') { o.x += dx; o.y += dy } else { o.cx += dx; o.cy += dy }
+    remapEdges(before, { ...before, x: before.x + dx, y: before.y + dy })
+  } else if (kind === 'groups') {
+    o.x += dx; o.y += dy
+    if (o.pillX !== undefined) o.pillX += dx
+  } else if (kind === 'edges') { o.lx += dx; o.ly += dy }
+}
+
+function resizeItem(path, d, p) {
+  const [kind, i] = path.split('.')
+  const o = DATA[kind][i]
+  const b = d.box0
+  const dx = p.x - d.x0
+  const dy = p.y - d.y0
+  const min = kind === 'nodes' ? [140, 60] : [120, 60]
+  let { x, y, w, h } = b
+  if (d.pos.includes('w')) { x = Math.min(b.x + dx, b.x + b.w - min[0]); w = b.x + b.w - x }
+  if (d.pos.includes('e')) w = Math.max(min[0], b.w + dx)
+  if (d.pos.includes('n')) { y = Math.min(b.y + dy, b.y + b.h - min[1]); h = b.y + b.h - y }
+  if (d.pos.includes('s')) h = Math.max(min[1], b.h + dy)
+  if (kind === 'groups') {
+    if (o.pillX !== undefined) o.pillX += x - o.x
+    Object.assign(o, { x, y, w, h })
+    return
+  }
+  const before = nodeBox(o)
+  Object.assign(o, { x, y, w, h })
+  drawMap() // the card may refuse to get shorter than its text; measure what it really became
+  remapEdges(before, nodeBox(o))
+}
+
+svg.addEventListener('pointerdown', (ev) => {
+  if (!editMode || !ev.isPrimary || ev.button > 0 || pinch) return
+  ev.preventDefault()
+  if (field) closeField(true)
+  const p = toMap(ev)
+  const handle = ev.target.closest?.('[data-ehandle]')
+  if (handle && esel) {
+    edrag = { kind: 'resize', pos: handle.dataset.ehandle, x0: p.x, y0: p.y, box0: itemBox(esel), moved: false }
+    svg.setPointerCapture(ev.pointerId)
+    return
+  }
+  const textEl = ev.target.closest?.('[data-edit]')
+  const item = ev.target.closest?.('[data-item]')
+  const path = textEl?.dataset.edit
+  const again = path && lastEditPress?.path === path && ev.timeStamp - lastEditPress.t < 450 && Math.hypot(ev.clientX - lastEditPress.x, ev.clientY - lastEditPress.y) < 8
+  lastEditPress = again ? null : path ? { path, t: ev.timeStamp, x: ev.clientX, y: ev.clientY } : null
+  if (again) { openField(path); return }
+  esel = item?.dataset.item ?? null
+  if (esel?.startsWith('nodes.')) show(NODES[esel.split('.')[1]].id)
+  if (esel) { edrag = { kind: 'move', x: p.x, y: p.y, moved: false }; svg.setPointerCapture(ev.pointerId) }
+  renderEditHandles()
+})
+
+svg.addEventListener('pointermove', (ev) => {
+  if (!editMode || !edrag || !ev.isPrimary) return
+  const p = toMap(ev)
+  if (edrag.kind === 'move') {
+    const dx = p.x - edrag.x
+    const dy = p.y - edrag.y
+    if (Math.abs(dx) + Math.abs(dy) < 1) return
+    if (!edrag.moved) editCommit()
+    moveItem(esel, dx, dy)
+    edrag.x = p.x
+    edrag.y = p.y
+  } else {
+    if (!edrag.moved) editCommit()
+    resizeItem(esel, edrag, p)
+  }
+  edrag.moved = true
+  afterEdit(false)
+})
+
+function endEditDrag() {
+  if (!edrag) return
+  const moved = edrag.moved
+  edrag = null
+  if (!moved) return
+  // whole pixels in the saved map
+  const [kind, i] = esel.split('.')
+  const o = DATA[kind][i]
+  for (const k of ['x', 'y', 'w', 'h', 'cx', 'cy', 'lx', 'ly', 'pillX']) if (typeof o[k] === 'number') o[k] = Math.round(o[k])
+  afterEdit(false)
+  updateCheck()
+}
+svg.addEventListener('pointerup', endEditDrag)
+svg.addEventListener('pointercancel', endEditDrag)
+
+// 글 고치기: an input sits on the text with the same font, so it reads like the card itself
+function openField(path) {
+  const t = content.querySelector(`[data-edit="${path}"]`)
+  if (!t) return
+  const r = t.getBoundingClientRect()
+  const cs = getComputedStyle(t)
+  const z = svg.getScreenCTM().a
+  const input = document.createElement('input')
+  input.className = 'field-input'
+  const cur = getPath(path)
+  input.value = typeof cur === 'object' ? cur.t : String(cur ?? '')
+  const w = Math.max(r.width + 60, 140)
+  const middle = cs.textAnchor === 'middle'
+  Object.assign(input.style, {
+    left: `${middle ? r.left + r.width / 2 - w / 2 : r.left - 4}px`,
+    top: `${r.top + r.height / 2}px`,
+    width: `${w}px`,
+    font: `${cs.fontWeight} ${parseFloat(cs.fontSize) * z}px ${cs.fontFamily}`,
+    color: cs.fill,
+    textAlign: middle ? 'center' : 'left',
+  })
+  document.body.appendChild(input)
+  editCommit()
+  field = { input, path, orig: input.value }
+  t.setAttribute('visibility', 'hidden')
+  input.focus({ preventScroll: true })
+  input.select()
+  input.addEventListener('input', () => { setPath(path, input.value); afterEdit(false) })
+  input.addEventListener('keydown', (ev) => {
+    if (ev.isComposing || ev.keyCode === 229) return
+    if (ev.key === 'Enter') { ev.preventDefault(); closeField(true) }
+    if (ev.key === 'Escape') { ev.preventDefault(); closeField(false) }
+  })
+  input.addEventListener('blur', () => closeField(true))
+}
+function closeField(keep) {
+  if (!field) return
+  const { input, path, orig } = field
+  field = null
+  input.remove()
+  if (!keep) { setPath(path, orig); editHistory.pop() }
+  afterEdit(true)
+  updateCheck()
+}
+
+// ---- 14 edit-bar: 톱니바퀴(코드지도 편집 켜기/끄기), 편집 막대, 겹침 검사 표시, JSON 저장, 원래대로 ----
+const editToggle = document.getElementById('edit-toggle')
+const editBar = document.getElementById('editbar')
+const editCheck = document.getElementById('edit-check')
+const annoBar = document.querySelector('.annotools')
+const EDIT_HELP = '칸·묶음 상자를 끌어 옮기고 손잡이로 크기를 바꿔요. 꼬리표·마름모도 끌어 옮겨요. 글은 두 번 눌러 고치고 Enter. 이어진 선 끝은 칸을 따라와요.'
+// the page shows this browser's edited copy instead of the file's map
+const markEdited = () => editToggle.classList.toggle('has-edits', store.get('map') !== null)
+
+function enterEdit() {
+  if (mode !== 'one') setMode('one')
+  closeEditor(true)
+  closePaint()
+  selected = -1
+  renderAnno()
+  editMode = true
+  svg.classList.add('editing')
+  editToggle.setAttribute('aria-pressed', 'true')
+  annoBar.hidden = true
+  editBar.hidden = false
+  toolHelp.textContent = EDIT_HELP
+  scroller.style.touchAction = 'none' // one finger drags cards here; the zoom buttons and two fingers still work
+  updateCheck()
+}
+function exitEdit() {
+  if (field) closeField(true)
+  editMode = false
+  esel = null
+  renderEditHandles()
+  svg.classList.remove('editing')
+  editToggle.setAttribute('aria-pressed', 'false')
+  annoBar.hidden = false
+  editBar.hidden = true
+  setTool(annoTool)
+  markEdited()
+}
+editToggle.addEventListener('click', () => (editMode ? exitEdit() : enterEdit()))
+document.getElementById('edit-done').addEventListener('click', exitEdit)
+
+// the same overlap check the skill must pass before it hands over a map (checks/layout-check.js, built in)
+function updateCheck() {
+  if (!editMode) return
+  let problems = []
+  try { problems = layoutCheck() } catch (error) { console.warn('[layout-check]', error instanceof Error ? error.message : error) }
+  editCheck.textContent = problems.length ? `겹침 ${problems.length}곳` : '겹침 없음'
+  editCheck.classList.toggle('warn', problems.length > 0)
+  editCheck.title = problems.join('\n')
+}
+
+function editUndo() {
+  if (!editHistory.length) return toast('되돌릴 게 없어요')
+  if (field) closeField(true)
+  replaceData(editHistory.pop())
+  afterEdit(true)
+  updateCheck()
+}
+document.getElementById('edit-undo').addEventListener('click', editUndo)
+
+document.getElementById('edit-json').addEventListener('click', async () => {
+  try {
+    const blob = new Blob([`${JSON.stringify(DATA, null, 2)}\n`], { type: 'application/json' })
+    const saved = await saveFile(`${DATA.id}.json`, blob)
+    toast(saved === 'saved' ? '지도 데이터(JSON)를 저장했어요. node build.mjs로 다시 만들 수 있어요' : saved === 'declined' ? '저장을 취소했어요' : '여기서는 저장할 수 없어요')
+  } catch (error) {
+    console.error('[edit-json]', error)
+    toast('저장하지 못했어요. 다시 해 주세요.')
+  }
+})
+
+const resetBtn = document.getElementById('edit-reset')
+let resetArmed = null
+resetBtn.addEventListener('click', () => {
+  if (!resetArmed) { // no confirm() in the viewer: a second tap within 3 s resets
+    resetBtn.classList.add('armed')
+    toast('한 번 더 누르면 처음 지도로 돌아가요 (되돌리기로 다시 살릴 수 있어요)')
+    resetArmed = setTimeout(() => { resetArmed = null; resetBtn.classList.remove('armed') }, 3000)
+    return
+  }
+  clearTimeout(resetArmed)
+  resetArmed = null
+  resetBtn.classList.remove('armed')
+  editCommit()
+  replaceData(JSON.stringify(ORIGINAL))
+  esel = null
+  afterEdit(true)
+  store.del('map')
+  updateCheck()
+})
+
+document.addEventListener('keydown', (ev) => {
+  if (!editMode || field || ev.target.closest?.('input, textarea')) return
+  if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); editUndo(); return }
+  if (ev.key === 'Escape') { esel = null; renderEditHandles(); return }
+  const nudge = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key]
+  if (nudge && esel) {
+    ev.preventDefault()
+    const k = ev.shiftKey ? 10 : 1
+    editCommit()
+    moveItem(esel, nudge[0] * k, nudge[1] * k)
+    afterEdit(false)
+    updateCheck()
+  }
+})
+markEdited()
+
+// ---- 08 boot: 첫 도구와 마지막 보기 방식으로 시작 ----
+setTool('select')
+renderAnno()
+
+const startMode = store.get('mode') || 'one'
+setMode(['one', 'step', 'tall'].includes(startMode) ? startMode : 'one')
+// 화면 없는 크롬 검사용 (check.mjs): 주소 끝이 #layout-check면 겹침 검사 결과를 페이지에 적어 둔다
+if (ROUTE.flags.includes('layout-check')) {
+  const report = () => {
+    const pre = document.createElement('pre')
+    pre.id = 'layout-check-result'
+    try { pre.textContent = JSON.stringify({ problems: layoutCheck(), overflowX: document.documentElement.scrollWidth - innerWidth }) } catch (error) { pre.textContent = JSON.stringify({ error: error instanceof Error ? error.message : String(error) }) }
+    document.body.appendChild(pre)
+  }
+  document.fonts.ready.then(() => setTimeout(report, 200))
+}
+
+// ---- 16 dock: 설명 카드 위치 — 아래(기본) / 오른쪽 패널 / 접은 패널, 패널 너비 끌어 조절 ----
+// 버튼은 설명 카드 오른쪽 위(03-panels의 SPEC_TOOLS). 카드 내용은 칸을 누를 때마다 새로 그려지므로 누르기는 spec에서 한꺼번에 받는다.
+// 넓은 화면(1100px 이상)에서만 바뀐다. 좁으면 CSS가 버튼을 숨기고 늘 아래에 둔다.
+const wrapEl = document.querySelector('.wrap')
+const DOCKS = ['below', 'side', 'folded']
+const wideScreen = matchMedia('(min-width: 1100px)')
+
+function setDock(d) {
+  const dock = DOCKS.includes(d) ? d : 'below'
+  wrapEl.classList.toggle('side', dock !== 'below')
+  wrapEl.classList.toggle('folded', dock === 'folded')
+  shared.set('dock', dock)
+  if (fitted) fit() // the map box just got narrower or wider
+}
+spec.addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-dock]')
+  if (b) setDock(b.dataset.dock)
+})
+
+// 패널 왼쪽 가장자리를 끌면 너비가 바뀐다. 두 번 누르면 처음 너비.
+const clampSide = (w) => Math.round(Math.min(Math.max(w, 280), Math.max(280, innerWidth * 0.55)))
+const setSideW = (w) => wrapEl.style.setProperty('--side-w', `${clampSide(w)}px`)
+let grip = null
+spec.addEventListener('pointerdown', (ev) => {
+  if (!ev.target.closest('.spec-grip') || !wideScreen.matches) return
+  ev.preventDefault()
+  grip = { x0: ev.clientX, w0: spec.getBoundingClientRect().width }
+  spec.setPointerCapture(ev.pointerId)
+  wrapEl.classList.add('resizing')
+})
+spec.addEventListener('pointermove', (ev) => {
+  if (!grip) return
+  setSideW(grip.w0 + grip.x0 - ev.clientX)
+  if (fitted) fit()
+})
+// Double press is counted here: pointer capture sends dblclick to #spec, not to the grip.
+let lastGripTap = 0
+const endGrip = (ev) => {
+  if (!grip) return
+  const still = Math.abs(ev.clientX - grip.x0) < 3
+  grip = null
+  wrapEl.classList.remove('resizing')
+  if (still && ev.timeStamp - lastGripTap < 400) {
+    wrapEl.style.removeProperty('--side-w')
+    shared.del('side-w')
+    if (fitted) fit()
+    lastGripTap = 0
+    return
+  }
+  lastGripTap = still ? ev.timeStamp : 0
+  if (!still) shared.set('side-w', String(Math.round(spec.getBoundingClientRect().width)))
+}
+spec.addEventListener('pointerup', endGrip)
+spec.addEventListener('pointercancel', endGrip)
+
+const savedSideW = Number(shared.get('side-w'))
+if (savedSideW > 0) setSideW(savedSideW)
+setDock(shared.get('dock'))
+
+// ---- 17 graph: 파일 그래프(graph.mjs가 코드에서 뽑은 지도)의 알약 그리기와 "누가 누구를 불러 쓰나" 따라가기 ----
+// 자리는 빌드 때 이미 계산돼 들어온다. 여기서는 그리기와 마우스 반응만 한다.
+// drawFile은 02-draw의 drawMap()이 처음 돌 때 불린다. 그래서 이 파일의 const를 쓰지 않는 함수 선언으로 둔다.
+
+function drawFile(n, ni) {
+  const w = nodeW(n)
+  const g = el('g', { class: `node file lit-able${n.cycle ? ' in-cycle' : ''}${n.folded ? ' folded' : ''}`, tabindex: 0, role: 'button', 'data-id': n.id, 'aria-label': n.title, 'data-item': `nodes.${ni}` }, content)
+  el('rect', { x: n.x, y: n.y, width: w, height: n.h, rx: n.h / 2, class: 'card pill' }, g)
+  const dot = n.changed ? 14 : 0 // 바뀐 파일은 앞에 주황 점
+  if (dot) el('circle', { cx: n.x + 16, cy: n.y + n.h / 2, r: 4, class: 'changed-dot' }, g)
+  text(n.title, { x: n.x + (w + dot) / 2, y: n.y + n.h / 2 + 4.5, class: 'fname', 'text-anchor': 'middle', 'data-edit': `nodes.${ni}.title` }, g)
+  nodeEls[n.id] = g
+  g.addEventListener('click', () => { if (annoTool === 'select' && !editMode) { show(n.id); traceFile(n.id) } })
+  g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); show(n.id); traceFile(n.id) } })
+}
+
+// 한 파일을 고르면: 그 파일이 불러 쓰는 선은 파랑(.out), 그 파일을 불러 쓰는 선은 주황(.in), 나머지는 흐리게
+function traceFile(id) {
+  svg.classList.toggle('trace', Boolean(id))
+  for (const g of Object.values(nodeEls)) g.classList.remove('near', 'self')
+  EDGES.forEach((e, i) => {
+    const line = edgeEls[i]?.[0]
+    if (!line) return
+    const out = id && e.from === id
+    const inn = id && e.to === id
+    line.classList.toggle('out', Boolean(out))
+    line.classList.toggle('in', Boolean(inn))
+    if (out) nodeEls[e.to]?.classList.add('near')
+    if (inn) nodeEls[e.from]?.classList.add('near')
+  })
+  if (id) nodeEls[id]?.classList.add('self')
+}
+
+if (DATA.kind === 'graph') {
+  // 마우스를 올린 파일을 따라가고, 떼면 설명에 떠 있는 파일로 돌아간다
+  svg.addEventListener('pointerover', (ev) => {
+    if (annoTool !== 'select' || editMode) return
+    const g = ev.target.closest?.('.node.file')
+    if (g) traceFile(g.dataset.id)
+  })
+  svg.addEventListener('pointerleave', () => traceFile(byId[shownId]?.file ? shownId : null))
+  if (byId[shownId]?.file) traceFile(shownId)
+}
+
+// ---- 18 drill: 눌러서 들어가기 — 전체도 → 상세도 → 파일 그래프. 길 표시, 들어가는 움직임, Esc·뒤로 가기 ----
+// 단계는 주소 끝 #/<단계 id>로 정한다. 단계가 바뀌면 페이지를 다시 연다(01-core 참고).
+// drawDrillMark·drillButton은 이 파일이 돌기 전(02·03)에 불리므로 함수 선언으로 두고 이 파일의 const를 쓰지 않는다.
+
+// 칸 오른쪽 위 모서리에 걸친 작은 "안으로" 동그라미. 누르면 바로 들어간다.
+function drawDrillMark(n, w, g) {
+  const m = el('g', { class: 'drill-mark', role: 'button', 'aria-label': `${n.title} 안으로 들어가기` }, g)
+  el('title', {}, m).textContent = '안으로 들어가기'
+  el('circle', { cx: n.x + w - 2, cy: n.y + 2, r: 13 }, m)
+  el('path', { d: `M${n.x + w - 7} ${n.y - 3} l9 9 M${n.x + w + 2} ${n.y + 1} v5 h-5` }, m)
+  m.addEventListener('click', (ev) => {
+    if (annoTool !== 'select' || editMode) return
+    ev.stopPropagation()
+    goLevel(n.drill, n.id)
+  })
+}
+
+function drillButton(n) {
+  const to = n.drill && LEVELS[n.drill]
+  if (!to) return ''
+  const what = to.kind === 'graph' ? '파일 그래프 보기' : '안으로 들어가기'
+  return `<button class="drill-go" data-drill="${esc(n.drill)}" data-from="${esc(n.id)}">${what}<span aria-hidden="true">↘</span></button>`
+}
+
+const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// 누른 칸 쪽으로 확대되며 사라진 뒤 새 단계를 연다. 새 페이지는 살짝 나타난다(sessionStorage 표시).
+function goLevel(level, fromId) {
+  if (!LEVELS[level] || level === LEVEL) return
+  const target = level === ROOT ? '' : `#/${encodeURIComponent(level)}`
+  const card = fromId && nodeEls[fromId]?.querySelector('.card')
+  try { sessionStorage.setItem('codemap:enter', level) } catch {}
+  if (card && !reduceMotion()) {
+    const box = card.getBoundingClientRect()
+    const area = scroller.getBoundingClientRect()
+    scroller.style.transformOrigin = `${box.left + box.width / 2 - area.left}px ${box.top + box.height / 2 - area.top}px`
+    scroller.classList.add('zooming-in')
+    setTimeout(() => navigate(target), 260)
+  } else navigate(target)
+}
+function navigate(hash) {
+  if (hash) location.hash = hash
+  else window.history.pushState(null, '', location.pathname + location.search)
+  location.reload()
+}
+
+// 브라우저 뒤로·앞으로: 주소의 단계가 지금과 다르면 다시 연다
+window.addEventListener('hashchange', () => {
+  const lv = (decodeURIComponent(location.hash.slice(1)).split('&').find((p) => p.startsWith('/')) ?? '').slice(1)
+  if ((LEVELS[lv] ? lv : ROOT) !== LEVEL) location.reload()
+})
+window.addEventListener('popstate', () => { if (!location.hash && LEVEL !== ROOT) location.reload() })
+
+spec.addEventListener('click', (ev) => {
+  const b = ev.target.closest('.drill-go')
+  if (b) goLevel(b.dataset.drill, b.dataset.from)
+})
+// 칸을 두 번 누르면 들어간다 (편집 중에는 글 고치기라서 제외)
+svg.addEventListener('dblclick', (ev) => {
+  if (annoTool !== 'select' || editMode) return
+  const n = byId[ev.target.closest?.('.node')?.dataset.id]
+  if (n?.drill) goLevel(n.drill, n.id)
+})
+// Esc = 한 단계 위로. 표시를 고르고 있거나, 도구·편집·글 입력 중이면 그쪽 Esc가 먼저다(그래서 capture로 먼저 살핀다).
+window.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Escape' || !PARENTS[LEVEL]) return
+  if (editMode || annoTool !== 'select' || selected !== -1 || !paintPop.hidden) return
+  if (ev.target.closest?.('input, textarea, [contenteditable="true"]')) return
+  goLevel(PARENTS[LEVEL].parent)
+}, true)
+
+if (BUNDLE.levels) document.title = DATA.title
+const goUp = () => PARENTS[LEVEL] && goLevel(PARENTS[LEVEL].parent)
+const levelLink = (lv, from) => {
+  const a = document.createElement('a')
+  a.href = lv === ROOT ? '#' : `#/${encodeURIComponent(lv)}`
+  a.textContent = LEVELS[lv].crumb ?? LEVELS[lv].title
+  a.addEventListener('click', (ev) => { ev.preventDefault(); goLevel(lv, from) })
+  return a
+}
+// 제목 앞 파비콘: 하위 단계에서는 누르면 한 단계 위로 (Esc와 같음)
+{
+  const title = document.getElementById('cm-title')
+  const icon = document.createElement(PARENTS[LEVEL] ? 'button' : 'span')
+  icon.className = 'title-icon'
+  icon.innerHTML = `<img src="${esc(document.querySelector('link[rel="icon"]')?.href ?? '')}" alt="">`
+  if (PARENTS[LEVEL]) {
+    icon.type = 'button'
+    icon.title = '한 단계 위로 (Esc)'
+    icon.setAttribute('aria-label', '한 단계 위로')
+    icon.addEventListener('click', goUp)
+  }
+  title.prepend(icon)
+}
+// 제목 옆 작은 ?: 마우스를 올리거나 누르면 지도 설명(lede)이 뜬다. 설명 문단이 차지하던 줄을 아낀다
+{
+  const lede = document.getElementById('cm-lede')
+  if (lede.textContent.trim()) {
+    const help = document.createElement('span')
+    help.className = 'lede-help'
+    help.innerHTML = `<button type="button" aria-label="이 지도 설명" aria-describedby="lede-pop">?</button><span role="tooltip" id="lede-pop" class="lede-pop">${esc(lede.textContent)}</span>`
+    document.getElementById('cm-title').appendChild(help)
+    lede.hidden = true
+  }
+}
+// 제목 옆: 더 깊게 볼 수 있는 하위 단계 링크
+const children = Object.keys(PARENTS).filter((lv) => PARENTS[lv].parent === LEVEL)
+if (children.length) {
+  const deeper = document.createElement('span')
+  deeper.className = 'deeper'
+  deeper.innerHTML = '<span class="deeper-label">더 깊게 보기</span>'
+  for (const lv of children) {
+    const a = levelLink(lv, PARENTS[lv].node)
+    a.insertAdjacentHTML('beforeend', '<span aria-hidden="true"> ↘</span>')
+    deeper.appendChild(a)
+  }
+  document.getElementById('cm-title').appendChild(deeper)
+}
+// 제목 위 한 줄 (하위 단계만): 길 표시 › 지금 단계 · [Esc 한 단계 위로] 버튼
+if (PARENTS[LEVEL]) {
+  const nav = document.createElement('nav')
+  nav.className = 'crumbs'
+  nav.setAttribute('aria-label', '지도 단계')
+  const chain = [LEVEL]
+  while (PARENTS[chain[0]] && chain.length < 20) chain.unshift(PARENTS[chain[0]].parent)
+  chain.forEach((lv, i) => {
+    if (i) nav.insertAdjacentHTML('beforeend', '<span class="sep" aria-hidden="true">›</span>')
+    if (lv === LEVEL) nav.insertAdjacentHTML('beforeend', `<b aria-current="page">${esc(LEVELS[lv].crumb ?? LEVELS[lv].title)}</b>`)
+    else nav.appendChild(levelLink(lv))
+  })
+  const up = document.createElement('button')
+  up.type = 'button'
+  up.className = 'esc-btn'
+  up.innerHTML = '<kbd>Esc</kbd> 한 단계 위로'
+  up.addEventListener('click', goUp)
+  nav.appendChild(up)
+  document.getElementById('cm-title').before(nav)
+}
+try {
+  if (sessionStorage.getItem('codemap:enter') === LEVEL && !reduceMotion()) {
+    scroller.classList.add('arriving')
+    requestAnimationFrame(() => requestAnimationFrame(() => scroller.classList.remove('arriving')))
+  }
+  sessionStorage.removeItem('codemap:enter')
+} catch {}
+
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+/* 눌러서 들어가기(18-drill)와 파일 그래프(17-graph) */
+/* 길 표시: 전체도 › API 서버 › 주문 파일 */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.crumbs a { color: var(--s1); font-weight: 700; text-decoration: none; padding: 2px 6px; margin: 0 -6px; border-radius: 6px; }
+.crumbs a:hover { background: var(--tint-blue); }
+.crumbs a:focus-visible { outline: 2px solid var(--s1); outline-offset: 1px; }
+.crumbs b { color: var(--ink); }
+.crumbs .sep { opacity: 0.6; }
+.crumbs .esc-btn { all: unset; cursor: pointer; margin-left: 6px; font-size: 12px; padding: 2px 6px; border-radius: 6px; }
+.crumbs .esc-btn:hover { background: var(--tint-slate); color: var(--ink); }
+.crumbs .esc-btn:focus-visible { outline: 2px solid var(--s1); outline-offset: 1px; }
+/* 제목 옆 "더 깊게 보기" 링크 */
+#cm-title { flex-wrap: wrap; }
+.deeper { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-left: 6px; padding-left: 14px; border-left: 1px solid var(--line); font-size: 14px; font-weight: 700; letter-spacing: 0; color: var(--muted); }
+.deeper-label { font-weight: 600; }
+.deeper a { color: var(--s1); text-decoration: none; padding: 2px 6px; margin: 0 -6px; border-radius: 6px; }
+.deeper a:hover { background: var(--tint-blue); }
+.deeper a:focus-visible { outline: 2px solid var(--s1); outline-offset: 1px; }
+/* 제목 앞 파비콘. 하위 단계에서는 버튼(누르면 한 단계 위로) */
+#cm-title { display: flex; align-items: center; gap: 12px; }
+.title-icon { all: unset; flex: none; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; }
+.title-icon img { width: 34px; height: 34px; display: block; }
+button.title-icon { cursor: pointer; }
+button.title-icon:hover { background: var(--tint-blue); }
+button.title-icon:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+@media (max-width: 520px) { .title-icon { width: 30px; height: 30px; } .title-icon img { width: 26px; height: 26px; } }
+.crumbs kbd { font-family: var(--mono); font-size: 11px; padding: 1px 5px; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); }
+/* 칸 모서리의 "안으로" 동그라미 */
+.drill-mark { cursor: pointer; }
+.drill-mark circle { fill: var(--s1); stroke: var(--paper); stroke-width: 2.5; transition: transform 0.15s; transform-box: fill-box; transform-origin: center; }
+.drill-mark path { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.drill-mark:hover circle { transform: scale(1.12); }
+/* 설명 카드의 "안으로 들어가기" 버튼, 담당 꼬리표, 세로 보기의 표시 */
+.drill-go { all: unset; box-sizing: border-box; cursor: pointer; grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 44px; padding: 10px 16px; border-radius: 12px; background: var(--s1); color: #fff; font-weight: 800; font-size: 15px; }
+.drill-go:hover { filter: brightness(1.08); }
+.drill-go:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.spec .owner { font-size: 12px; font-weight: 700; color: var(--muted); background: var(--tint-slate); padding: 2px 10px; border-radius: 999px; }
+.vcard .vdrill { grid-column: 2; justify-self: start; font-size: 12px; font-weight: 800; color: var(--s1); }
+/* 단계를 옮길 때: 누른 칸 쪽으로 커지며 사라지고, 새 단계는 살짝 나타난다 */
+.diagram { transition: transform 0.26s ease-in, opacity 0.26s ease-in; }
+.diagram.zooming-in { transform: scale(1.8); opacity: 0; }
+.diagram.arriving { transform: scale(0.96); opacity: 0; transition: none; }
+@media (prefers-reduced-motion: reduce) { .diagram { transition: none; } }
+/* 파일 그래프: 작은 알약, 옅은 선. 고른 파일의 연결만 진하게 */
+.node.file .card.pill { stroke: var(--line); stroke-width: 1.2; }
+.node.file .fname { font-family: var(--mono); font-size: 12px; font-weight: 600; fill: var(--ink); }
+.node.file.folded .card.pill { fill: var(--tint-slate); stroke-dasharray: 4 3; }
+.node.file.in-cycle .card.pill { stroke: var(--s6); stroke-width: 1.8; }
+.node.file .changed-dot { fill: var(--s2); }
+.flow.thin { stroke-width: 1.3; stroke-dasharray: none; animation: none; opacity: 0.6; }
+.flow.thin.cycle { stroke-width: 1.8; opacity: 0.9; }
+#map.trace .flow.thin { opacity: 0.1; }
+#map.trace .flow.thin.out { opacity: 1; stroke: var(--s1); stroke-width: 2; marker-end: url(#a0o); }
+#map.trace .flow.thin.in { opacity: 1; stroke: var(--s2); stroke-width: 2; marker-end: url(#a0i); }
+#map.trace .node.file { opacity: 0.3; transition: opacity 0.15s; }
+#map.trace .node.file.near, #map.trace .node.file.self { opacity: 1; }
+#map.trace .node.file.self .card.pill { stroke: var(--s1); stroke-width: 2.5; }
+/* 제목 옆 ? 설명 풍선 (풍선은 제목 왼쪽 끝 기준으로 펼쳐 폰에서도 화면 밖으로 안 나감) */
+#cm-title { position: relative; }
+.lede-help { align-self: flex-start; margin-left: -6px; }
+.lede-help button { all: unset; cursor: help; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line); color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: 0; }
+.lede-help button:hover, .lede-help button:focus-visible { color: var(--s1); border-color: var(--s1); }
+.lede-pop { position: absolute; left: 0; top: calc(100% + 8px); z-index: 25; width: min(560px, 100%); padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--paper); box-shadow: 0 10px 30px var(--shadow); font-size: 14px; font-weight: 500; line-height: 1.6; letter-spacing: 0; opacity: 0; visibility: hidden; transition: opacity 0.15s; }
+.lede-help:hover .lede-pop, .lede-help:focus-within .lede-pop { opacity: 1; visibility: visible; }

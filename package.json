@@ -1,0 +1,16 @@
+{
+  "name": "codemap",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "프로젝트 코드지도(구조·화면 흐름)를 HTML 한 장으로 그려 주는 엔진",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs examples/hoho-playground.json",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node check.mjs examples/hoho-playground.html",
+    "pack-skill": "node scripts/pack-skill.mjs"
+  }
+}

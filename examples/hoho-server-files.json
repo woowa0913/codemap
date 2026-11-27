@@ -1,0 +1,258 @@
+{
+ "id": "hoho-server-files",
+ "kind": "graph",
+ "title": "호호 놀이터 서버 함수 코드",
+ "crumb": "서버 함수 코드",
+ "lede": "이 폴더 안의 파일이 서로 어떻게 불러 쓰는지 코드에서 자동으로 뽑은 그림입니다. 파일에 마우스를 올리거나 눌러 보세요.",
+ "meta": [
+  "기준 <b>2026-11-23</b> · 커밋 <b>4b6e000</b>",
+  "파일 <b>5</b>개 · 연결 <b>5</b>개"
+ ],
+ "hint": "파란 선 = 고른 파일이 불러 쓰는 것 · 주황 선 = 고른 파일을 불러 쓰는 것 · 빨간 선 = 서로 불러 씀 · 주황 점 = 커밋 안 한 변경 · 코드에서 자동으로 뽑음(동적 불러오기는 빠질 수 있음)",
+ "heads": [
+  "파일",
+  "연결",
+  "알아둘 점"
+ ],
+ "laneLabels": "top",
+ "storageKey": "codemap:hoho-server-files",
+ "fileName": "이 폴더_파일그래프",
+ "start": "f0",
+ "view": {
+  "w": 1290,
+  "h": 300
+ },
+ "lanes": [
+  {
+   "y": 0,
+   "h": 100,
+   "name": "api/",
+   "fill": "var(--lane-a)",
+   "ink": "var(--lane-a-ink)",
+   "tint": "var(--tint-violet)"
+  },
+  {
+   "y": 100,
+   "h": 142,
+   "name": "server/",
+   "fill": "var(--lane-b)",
+   "ink": "var(--lane-b-ink)",
+   "tint": "var(--tint-blue)"
+  },
+  {
+   "y": 242,
+   "h": 58,
+   "name": "바깥",
+   "fill": "var(--bg)",
+   "ink": "var(--warn-ink)",
+   "tint": "var(--tint-orange)"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "f0",
+   "file": true,
+   "x": 150,
+   "y": 14,
+   "w": 112,
+   "h": 30,
+   "lane": 0,
+   "icon": "folder",
+   "tint": "violet",
+   "title": "progress.js",
+   "lines": [],
+   "what": "<code>api/progress.js</code> · 47줄",
+   "parts": [
+    "불러 씀 → <code>pin.js</code>",
+    "불러 씀 → <code>merge.js</code>",
+    "불러 씀 → <code>store.js</code>"
+   ],
+   "notes": [
+    "입구 파일: 이 폴더 안에서는 아무도 불러 쓰지 않아요. 페이지·API 진입점이거나 안 쓰는 파일일 수 있어요.",
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  },
+  {
+   "id": "f1",
+   "file": true,
+   "x": 158,
+   "y": 56,
+   "w": 97,
+   "h": 30,
+   "lane": 0,
+   "icon": "folder",
+   "tint": "violet",
+   "title": "unlock.js",
+   "lines": [],
+   "what": "<code>api/unlock.js</code> · 13줄",
+   "parts": [
+    "불러 씀 → <code>pin.js</code>"
+   ],
+   "notes": [
+    "입구 파일: 이 폴더 안에서는 아무도 불러 쓰지 않아요. 페이지·API 진입점이거나 안 쓰는 파일일 수 있어요.",
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  },
+  {
+   "id": "f2",
+   "file": true,
+   "x": 482,
+   "y": 114,
+   "w": 90,
+   "h": 30,
+   "lane": 1,
+   "icon": "folder",
+   "tint": "blue",
+   "title": "merge.js",
+   "lines": [],
+   "what": "<code>server/merge.js</code> · 60줄",
+   "parts": [
+    "나를 씀 ← <code>progress.js</code>"
+   ],
+   "notes": [
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  },
+  {
+   "id": "f3",
+   "file": true,
+   "x": 485,
+   "y": 156,
+   "w": 84,
+   "h": 30,
+   "lane": 1,
+   "icon": "folder",
+   "tint": "blue",
+   "title": "pin.js",
+   "lines": [],
+   "what": "<code>server/pin.js</code> · 41줄",
+   "parts": [
+    "나를 씀 ← <code>progress.js</code>",
+    "나를 씀 ← <code>unlock.js</code>"
+   ],
+   "notes": [
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  },
+  {
+   "id": "f4",
+   "file": true,
+   "x": 482,
+   "y": 198,
+   "w": 90,
+   "h": 30,
+   "lane": 1,
+   "icon": "folder",
+   "tint": "blue",
+   "title": "store.js",
+   "lines": [],
+   "what": "<code>server/store.js</code> · 37줄",
+   "parts": [
+    "불러 씀 → <code>@vercel/blob</code>",
+    "나를 씀 ← <code>progress.js</code>"
+   ],
+   "notes": [
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ]
+  },
+  {
+   "id": "f5",
+   "file": true,
+   "x": 792,
+   "y": 256,
+   "w": 119,
+   "h": 30,
+   "lane": 2,
+   "icon": "folder",
+   "tint": "orange",
+   "title": "@vercel/blob",
+   "lines": [],
+   "what": "폴더 밖 <code>@vercel/blob</code>",
+   "parts": [
+    "나를 씀 ← <code>store.js</code>"
+   ],
+   "notes": [
+    "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
+   ],
+   "outside": true
+  }
+ ],
+ "edges": [
+  {
+   "d": "M262 29 C373.5 29 373.5 171 483 171",
+   "step": 1,
+   "thin": true,
+   "from": "f0",
+   "to": "f3"
+  },
+  {
+   "d": "M262 29 C372 29 372 129 480 129",
+   "step": 1,
+   "thin": true,
+   "from": "f0",
+   "to": "f2"
+  },
+  {
+   "d": "M262 29 C372 29 372 213 480 213",
+   "step": 1,
+   "thin": true,
+   "from": "f0",
+   "to": "f4"
+  },
+  {
+   "d": "M255 71 C370 71 370 171 483 171",
+   "step": 1,
+   "thin": true,
+   "from": "f1",
+   "to": "f3"
+  },
+  {
+   "d": "M572 213 C612 213 851.5 196 851.5 254",
+   "step": 1,
+   "thin": true,
+   "from": "f4",
+   "to": "f5"
+  }
+ ],
+ "steps": [
+  {
+   "n": 1,
+   "title": "api/ 파일",
+   "cap": "알약 2개와 거기서 나가는 선",
+   "nodes": [
+    "f0",
+    "f1"
+   ],
+   "edges": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "n": 2,
+   "title": "server/ 파일",
+   "cap": "알약 3개와 거기서 나가는 선",
+   "nodes": [
+    "f2",
+    "f3",
+    "f4"
+   ],
+   "edges": [
+    4
+   ]
+  },
+  {
+   "n": 3,
+   "title": "바깥에서 가져다 씀",
+   "cap": "폴더 밖 파일과 외부 패키지",
+   "nodes": [
+    "f5"
+   ],
+   "edges": [
+    4
+   ]
+  }
+ ]
+}

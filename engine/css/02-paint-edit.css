@@ -1,0 +1,63 @@
+/* 표시 도구의 채우기·선 창, 코드지도 편집 막대 */
+/* 채우기·선 버튼과 고르는 창 */
+.paint-btn i { width: 18px; height: 18px; border-radius: 50%; }
+.fill-chip { background: var(--c); box-shadow: 0 0 0 1.5px var(--line); }
+.stroke-chip { border: 4px solid var(--c); box-shadow: 0 0 0 1.5px var(--line), inset 0 0 0 1.5px var(--line); }
+.paint-btn.is-none i { background: linear-gradient(135deg, transparent 45%, #e5484d 45% 55%, transparent 55%); border-color: transparent; }
+.annotools button:disabled { opacity: 0.3; cursor: default; background: none; }
+.paint-pop { position: fixed; z-index: 35; padding: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px var(--shadow); display: grid; gap: 8px; }
+.paint-pop p { margin: 0; font-size: 12px; font-weight: 700; color: var(--muted); }
+.paint-pop .ps, .paint-pop .pw { display: flex; gap: 6px; flex-wrap: wrap; }
+.paint-pop .pc { all: unset; cursor: pointer; width: 24px; height: 24px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--line); }
+.paint-pop .pc.none { background: linear-gradient(135deg, var(--paper) 45%, #e5484d 45% 55%, var(--paper) 55%); }
+.paint-pop .pc[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+.paint-pop .pw button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 4px; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--ink); background: var(--tint-slate); }
+.paint-pop .pw button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.paint-pop .pw svg { width: 28px; height: 12px; stroke: currentColor; stroke-linecap: round; }
+.paint-pop .pc:focus-visible, .paint-pop .pw button:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+/* 코드지도 편집 */
+.gear { all: unset; cursor: pointer; width: 38px; height: 38px; border-radius: 12px; display: inline-grid; place-items: center; background: var(--tint-slate); color: var(--muted); position: relative; }
+.gear svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.gear:hover { color: var(--ink); }
+.gear[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.gear.has-edits::after { content: ''; position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--s6); }
+.gear:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+/* 설명 위치 (16-dock): 아래 / 오른쪽 패널 / 접은 패널. 넓은 화면에서만 바뀌고, 좁으면 버튼을 숨기고 늘 아래 */
+.spec { position: relative; }
+.spec-tools { margin-left: auto; display: flex; gap: 6px; }
+.spec-tools button, .spec-open { all: unset; cursor: pointer; width: 32px; height: 32px; border-radius: 9px; display: inline-grid; place-items: center; background: var(--tint-slate); color: var(--muted); }
+.spec-tools button:hover, .spec-open:hover { color: var(--ink); }
+.spec-tools button:focus-visible, .spec-open:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.spec-tools svg, .spec-open svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.spec .d-fold, .spec .d-below, .spec-open, .spec-grip { display: none; }
+@media (min-width: 1100px) {
+  .wrap.side { grid-template-columns: minmax(0, 1fr) var(--side-w, clamp(320px, 26vw, 420px)); align-items: start; }
+  .wrap.side > .board, .wrap.side > .all { grid-column: 1; }
+  .wrap.side > .spec { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; grid-template-columns: minmax(0, 1fr); }
+  .wrap.side .spec .d-side { display: none; }
+  .wrap.side .spec .d-fold, .wrap.side .spec .d-below { display: inline-grid; }
+  .wrap.side .spec-grip { display: block; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; cursor: col-resize; touch-action: none; }
+  .wrap.side .spec-grip:hover, .wrap.resizing .spec-grip { background: linear-gradient(to right, transparent 3px, var(--s1) 3px 6px, transparent 6px); }
+  .wrap.resizing { user-select: none; cursor: col-resize; }
+  .wrap.folded { grid-template-columns: minmax(0, 1fr) 52px; }
+  .wrap.folded > .spec { display: block; padding: 10px; overflow: hidden; }
+  .wrap.folded > .spec > :not(.spec-open) { display: none; }
+  .wrap.folded .spec-open { display: inline-grid; }
+}
+@media (max-width: 1099px) { .spec-tools { display: none; } }
+.editbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding: 5px 8px; background: var(--paper); border: 1px solid var(--s1); border-radius: 12px; box-shadow: 0 4px 14px var(--shadow); font-size: 13px; }
+.editbar b { padding: 0 6px; color: var(--s1); }
+.editbar button { all: unset; cursor: pointer; height: 32px; padding: 0 9px; border-radius: 8px; display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: var(--ink); }
+.editbar button:hover { background: var(--tint-slate); }
+.editbar button:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+.editbar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.editbar .done { background: var(--ink); color: var(--paper); }
+.editbar .done:hover { background: var(--ink); opacity: 0.9; }
+#edit-reset.armed { background: var(--warn-bg); color: var(--warn-ink); }
+.edit-check { font-size: 12px; font-weight: 700; color: var(--s5); padding: 0 6px; }
+.edit-check.warn { color: var(--warn-ink); }
+.edit-sel { fill: none; stroke: var(--s1); stroke-dasharray: 5 4; pointer-events: none; }
+#map.editing #anno { display: none; }
+#map.editing [data-item] { cursor: move; }
+#map.editing [data-edit] { cursor: text; }
+

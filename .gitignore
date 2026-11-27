@@ -1,0 +1,8 @@
+.DS_Store
+.env*
+!.env.example
+node_modules/
+dist/
+.playwright-mcp/
+# 파비콘 시안 그림: 출처 기록이 없어 공유 저장소에는 넣지 않는다
+proposals/

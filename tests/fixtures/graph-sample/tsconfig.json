@@ -1,0 +1,4 @@
+{
+  // 별명: @/ → src/
+  "compilerOptions": { "baseUrl": ".", "paths": { "@/*": ["./src/*"] }, },
+}
