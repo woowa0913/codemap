@@ -1,0 +1,10 @@
+코드지도 (Codemap)
+Copyright 2026 woowa0913
+
+원본: https://github.com/woowa0913/codemap
+이 소프트웨어는 Apache License 2.0으로 배포됩니다 (LICENSE 참고).
+고쳐 쓰거나 다시 나눌 때는 이 NOTICE 파일을 같이 넣어 주세요.
+
+이 프로젝트가 불러 쓰는 외부 자료 (파일에 넣지 않고 열 때 인터넷에서 불러옴):
+- Noto Sans KR, JetBrains Mono 글꼴 — SIL Open Font License 1.1
+- jsPDF — MIT License

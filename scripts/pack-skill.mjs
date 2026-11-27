@@ -16,6 +16,8 @@ if (path.basename(dest) !== 'code-map') {
 
 const items = [
   ['skill/SKILL.md', 'SKILL.md'],
+  ['LICENSE', 'LICENSE'], // Apache-2.0: 나눌 때 LICENSE·NOTICE를 같이 넣어야 한다
+  ['NOTICE', 'NOTICE'],
   ['skill/reference', 'reference'],
   ['engine', 'engine'],
   ['lib', 'lib'],

@@ -131,4 +131,8 @@ HANDOFF.md                      지금까지의 결정, 사용자 요청, 다음
 
 ## 라이선스
 
-MIT (`LICENSE`). 글꼴(Noto Sans KR, JetBrains Mono — OFL)과 PDF 저장용 jsPDF(MIT)는 파일에 넣지 않고 열 때 인터넷에서 불러옵니다.
+Apache-2.0 (`LICENSE`, `NOTICE`). 고쳐 쓰기·다시 나누기·회사에서 쓰기 모두 됩니다. 다만 나눠 줄 때는 `LICENSE`와 `NOTICE`를 같이 넣어 출처(원본 주소·만든 사람)를 남겨 주세요. 고친 파일에는 고쳤다는 표시를 남깁니다.
+
+만든 지도 HTML 맨 아래에는 작은 "코드지도로 만듦" 링크가 붙습니다. 지워도 라이선스 위반은 아니지만, 남겨 주시면 고맙겠습니다.
+
+글꼴(Noto Sans KR, JetBrains Mono — OFL)과 PDF 저장용 jsPDF(MIT)는 파일에 넣지 않고 열 때 인터넷에서 불러옵니다.

@@ -1,7 +1,7 @@
 {
   "name": "codemap",
   "private": true,
-  "license": "MIT",
+  "license": "Apache-2.0",
   "type": "module",
   "description": "프로젝트 코드지도(구조·화면 흐름)를 HTML 한 장으로 그려 주는 엔진",
   "engines": {
