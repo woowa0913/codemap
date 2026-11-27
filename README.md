@@ -6,6 +6,8 @@
 
 ![코드지도 시연: 단계별 넘기기 → 칸 눌러 설명 → 안으로 들어가기 → Esc로 나오기 → 파일 그래프에서 연결 따라가기](docs/images/demo.gif)
 
+고화질 영상(MP4, 1280×760, 약 25초): [docs/images/demo.mp4](docs/images/demo.mp4)
+
 | 전체도 | 파일 그래프 (자동) |
 |---|---|
 | ![이 저장소 자신을 그린 코드지도](docs/images/overview.png) | ![마우스를 올린 파일의 연결만 진하게](docs/images/file-graph.png) |
