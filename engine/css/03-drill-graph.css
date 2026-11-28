@@ -71,9 +71,6 @@ button.title-icon:focus-visible { outline: 2px solid var(--s1); outline-offset: 
 .spec .imp-list { font-size: 13px; line-height: 1.9; }
 .imp-d, .imp-f { display: inline-block; font-size: 11px; font-weight: 800; padding: 0 8px; border-radius: 999px; margin-right: 4px; color: var(--s2); background: var(--tint-orange); }
 .imp-f { background: transparent; border: 1px dashed var(--s2); }
-/* 기준일 나이, AI에게 물어볼 글 복사 */
+/* 기준일 나이 */
 .meta .age { display: block; font-weight: 700; color: var(--s5); }
 .meta .age.old { color: var(--warn-ink); }
-.spec .ask-ai { all: unset; cursor: pointer; font-size: 12px; font-weight: 800; color: var(--s1); background: var(--tint-blue); padding: 4px 12px; border-radius: 999px; }
-.spec .ask-ai:hover { filter: brightness(0.96); }
-.spec .ask-ai:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }

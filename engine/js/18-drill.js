@@ -66,6 +66,7 @@ window.addEventListener('keydown', (ev) => {
   if (ev.key !== 'Escape' || !PARENTS[LEVEL]) return
   if (editMode || annoTool !== 'select' || selected !== -1 || !paintPop.hidden) return
   if (ev.target.closest?.('input, textarea, [contenteditable="true"]')) return
+  if (document.querySelector('.ask-menu:not([hidden])')) return // AI 메뉴가 열려 있으면 Esc는 메뉴 닫기
   goLevel(PARENTS[LEVEL].parent)
 }, true)
 

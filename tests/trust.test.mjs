@@ -54,3 +54,31 @@ test('without git the dates come from file times and say so; with nothing, no ba
   assert.match(map.nodes.find((n) => n.title === 'a.ts').what, /\(파일 시각\)/)
   assert.equal(graphToMap({ graph, dir: 'src', id: 'g' }).basis, undefined)
 })
+
+test('review notes are checked: only risk / fix / speed with text', () => {
+  const d = base()
+  d.nodes[0].review = [{ type: 'risk', by: 'ai', text: '조심' }]
+  assert.deepEqual(validateMap(d, icons), [])
+  d.nodes[0].review = [{ type: 'oops', text: '' }]
+  assert.match(validateMap(d, icons).join(), /review는/)
+})
+
+test('graph maps flag cycles, big files, hubs and lonely library files on their own', () => {
+  const files = [
+    { rel: 'page.ts', lines: 20 }, { rel: 'big.ts', lines: 450 }, { rel: 'a.ts', lines: 5 }, { rel: 'b.ts', lines: 5 },
+    { rel: 'lib/core.ts', lines: 10 }, { rel: 'lib/x.ts', lines: 10 }, { rel: 'lib/y.ts', lines: 10 }, { rel: 'lib/unused.ts', lines: 10 },
+  ]
+  // page → big → core, a → core, b → core, x → core, a ↔ b (고리), y → x
+  const links = [[0, 1], [1, 4], [2, 4], [3, 4], [5, 4], [2, 3], [3, 2], [6, 5]]
+  const map = graphToMap({ graph: { files, links, outside: [] }, dir: 'src', id: 'g', git: { changed: ['a.ts'] } })
+  assert.deepEqual(validateMap(map, icons), [])
+  const rv = (t) => (map.nodes.find((n) => n.title === t).review ?? []).map((r) => r.type).join()
+  assert.match(rv('a.ts'), /risk/) // 고리
+  assert.match(rv('big.ts'), /fix/) // 450줄
+  assert.match(rv('core.ts'), /risk/) // 여러 파일이 기대는 파일
+  assert.match(rv('unused.ts'), /fix/) // lib/ 안인데 아무도 안 씀
+  assert.equal(rv('page.ts'), '') // 입구 파일은 그냥 입구
+  assert.ok(map.nodes.every((n) => (n.review ?? []).every((r) => r.by === 'auto')))
+  assert.equal(map.nodes.find((n) => n.title === 'a.ts').changeNote, '아직 커밋 안 한 변경')
+  assert.equal(map.changedKey, '아직 커밋 안 한 변경')
+})

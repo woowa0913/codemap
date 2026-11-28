@@ -36,6 +36,7 @@ function show(id) {
     <div><h3>${HEADS[0]}</h3><p>${n.what}</p></div>
     <div><h3>${HEADS[1]}</h3><ul>${n.parts.map((p) => `<li>${p}</li>`).join('')}</ul>
       <h3>${HEADS[2]}</h3><ul>${n.notes.map((p) => `<li>${p}</li>`).join('')}</ul></div>
+    ${reviewBlock(n)}
     ${impactBlock(n)}`
   store.set('last', id)
 }

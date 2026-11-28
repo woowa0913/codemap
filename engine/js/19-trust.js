@@ -22,8 +22,11 @@ function basisDate() {
   }
 }
 
+// 설명 카드 제목 아래 눈에 띄는 버튼 + ? 설명. 처음 한 번은 "새 기능" 표시(누르면 사라짐, 모든 단계가 같이 기억)
 function askButton(n) {
-  return `<button type="button" class="ask-ai" data-ask="${esc(n.id)}" title="이 칸에 대해 AI에게 물어볼 글을 복사해요. ChatGPT·Claude·Gemini 채팅창에 붙여 넣으세요.">AI에게 물어볼 글 복사</button>`
+  const fresh = shared.get('ask-seen') ? '' : ' fresh'
+  return `<span class="ask-wrap"><button type="button" class="ask-ai${fresh}" data-ask="${esc(n.id)}" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>AI에게 묻기<span class="caret" aria-hidden="true">▾</span></button>
+    <span class="ask-help" tabindex="0" aria-label="AI에게 묻기 설명">?<span class="ask-tip" role="tooltip">이 칸의 설명·관련 파일·영향 범위를 질문 글로 만들어 Claude·ChatGPT·Gemini에 보내요. 답은 그 AI 화면에서 나와요.</span></span></span>`
 }
 
 const plain = (html) => { const t = document.createElement('div'); t.innerHTML = html; return t.textContent.replace(/\s+/g, ' ').trim() }
@@ -65,9 +68,53 @@ async function copyText(s) {
   return ok
 }
 
-spec.addEventListener('click', async (ev) => {
+// AI 고르기 메뉴. 주소에 질문을 실어 여는 방식은 각 서비스가 공식으로 약속한 기능이 아니라서, 언제나 클립보드에도 같이 넣어 둔다.
+const AI_SITES = [
+  { id: 'claude', name: 'Claude', url: (q) => `https://claude.ai/new?q=${q}`, home: 'https://claude.ai/new' },
+  { id: 'chatgpt', name: 'ChatGPT', url: (q) => `https://chatgpt.com/?q=${q}`, home: 'https://chatgpt.com/' },
+  { id: 'gemini', name: 'Gemini', home: 'https://gemini.google.com/app' }, // 질문을 실어 여는 주소가 없음 → 복사 후 열기
+]
+const askMenu = document.createElement('div')
+askMenu.className = 'ask-menu'
+askMenu.setAttribute('role', 'menu')
+askMenu.hidden = true
+askMenu.innerHTML = `${AI_SITES.map((a) => `<button type="button" role="menuitem" data-ai="${a.id}"><b>${a.name}</b><small>${a.url ? '질문을 채워서 열기' : '복사해 두고 열기 · ⌘V로 붙여 넣기'}</small></button>`).join('')}
+  <button type="button" role="menuitem" data-ai="copy"><b>복사만 하기</b><small>원하는 곳에 붙여 넣기</small></button>
+  <p>칸 설명과 파일 경로가 그 AI 서비스로 보내져요. 회사 코드라면 괜찮은지 먼저 확인하세요. 로그인은 그 사이트에서 해요.</p>`
+document.body.appendChild(askMenu)
+let askFor = null
+const closeAsk = () => { askMenu.hidden = true; spec.querySelector('.ask-ai')?.setAttribute('aria-expanded', 'false') }
+function openAsk(btn) {
+  askFor = btn.dataset.ask
+  shared.set('ask-seen', '1')
+  btn.classList.remove('fresh')
+  const r = btn.getBoundingClientRect()
+  askMenu.hidden = false
+  askMenu.style.left = `${Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - askMenu.offsetWidth - 8))}px`
+  askMenu.style.top = `${r.bottom + scrollY + 6}px`
+  btn.setAttribute('aria-expanded', 'true')
+  askMenu.querySelector('button').focus()
+}
+spec.addEventListener('click', (ev) => {
   const b = ev.target.closest('.ask-ai')
   if (!b || !byId[b.dataset.ask]) return
-  const ok = await copyText(askPrompt(byId[b.dataset.ask]))
-  toast(ok ? '복사했어요. AI 채팅창에 붙여 넣으세요.' : '복사하지 못했어요. 브라우저가 클립보드를 막았어요.')
+  if (askMenu.hidden) openAsk(b)
+  else closeAsk()
 })
+askMenu.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-ai]')
+  if (!b || !byId[askFor]) return
+  const prompt = askPrompt(byId[askFor])
+  const site = AI_SITES.find((a) => a.id === b.dataset.ai)
+  closeAsk()
+  const copied = copyText(prompt) // 새 탭이 앞으로 오기 전에 복사를 시작한다
+  if (!site) return toast((await copied) ? '복사했어요. AI 채팅창에 붙여 넣으세요.' : '복사하지 못했어요. 브라우저가 클립보드를 막았어요.')
+  const q = encodeURIComponent(prompt)
+  const inUrl = site.url && q.length < 7000 // 너무 긴 주소는 사이트가 거절할 수 있어 붙여 넣기로
+  window.open(inUrl ? site.url(q) : site.home, '_blank', 'noopener')
+  const ok = await copied
+  toast(inUrl ? `${site.name}를 열었어요. 질문이 안 채워져 있으면 ⌘V로 붙여 넣으세요.` : ok ? `${site.name}를 열었어요. ⌘V(붙여 넣기) 하면 질문이 들어가요.` : `${site.name}를 열었어요. 복사는 막혔어요.`)
+})
+document.addEventListener('click', (ev) => { if (!askMenu.hidden && !ev.target.closest('.ask-menu, .ask-ai')) closeAsk() })
+window.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !askMenu.hidden) { ev.stopPropagation(); closeAsk() } }, true)
+window.addEventListener('resize', closeAsk)

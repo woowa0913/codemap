@@ -4,11 +4,16 @@
 
 function drawFile(n, ni) {
   const w = nodeW(n)
-  const g = el('g', { class: `node file lit-able${n.cycle ? ' in-cycle' : ''}${n.folded ? ' folded' : ''}`, tabindex: 0, role: 'button', 'data-id': n.id, 'aria-label': n.title, 'data-item': `nodes.${ni}` }, content)
+  const g = el('g', { class: `node file lit-able${n.cycle ? ' in-cycle' : ''}${n.folded ? ' folded' : ''}${n.changed ? ' changed' : ''}`, tabindex: 0, role: 'button', 'data-id': n.id, 'aria-label': n.title, 'data-item': `nodes.${ni}` }, content)
   el('rect', { x: n.x, y: n.y, width: w, height: n.h, rx: n.h / 2, class: 'card pill' }, g)
   const dot = n.changed ? 14 : 0 // 바뀐 파일은 앞에 주황 점
-  if (dot) el('circle', { cx: n.x + 16, cy: n.y + n.h / 2, r: 4, class: 'changed-dot' }, g)
-  text(n.title, { x: n.x + (w + dot) / 2, y: n.y + n.h / 2 + 4.5, class: 'fname', 'text-anchor': 'middle', 'data-edit': `nodes.${ni}.title` }, g)
+  if (dot) el('circle', { cx: n.x + 16, cy: n.y + n.h / 2, r: 5, class: 'changed-dot' }, g)
+  const mark = n.review?.length ? 18 : 0 // 점검 표시는 알약 오른쪽 끝 안에
+  text(n.title, { x: n.x + (w + dot - mark) / 2, y: n.y + n.h / 2 + 4.5, class: 'fname', 'text-anchor': 'middle', 'data-edit': `nodes.${ni}.title` }, g)
+  if (mark) drawReviewMark(n, w, g, n.h)
+  // 마우스를 올리면 뜨는 짧은 설명: 주황 점·점검 표시가 무슨 뜻인지
+  const tip = [n.title, n.changeNote && `주황 점: ${n.changeNote}`, ...(n.review ?? []).map((r) => `${reviewLook()[r.type].label}: ${r.text}`)].filter(Boolean)
+  el('title', {}, g).textContent = tip.join('\n')
   nodeEls[n.id] = g
   g.addEventListener('click', () => { if (annoTool === 'select' && !editMode) { show(n.id); traceFile(n.id) } })
   g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); show(n.id); traceFile(n.id) } })

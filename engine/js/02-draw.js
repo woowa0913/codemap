@@ -110,6 +110,7 @@ function drawNode(n, ni) {
     y = my + 4
   }
   card.setAttribute('height', Math.max(n.h, y - n.y + 10))
+  if (n.review?.length) drawReviewMark(n, w, g, Number(card.getAttribute('height'))) // 오류 위험·개선·효율 표시 (20-review)
   if (n.drill && LEVELS[n.drill]) drawDrillMark(n, w, g) // 안으로 들어가는 표시 (18-drill)
   nodeEls[n.id] = g
   g.addEventListener('click', () => { if (annoTool === 'select' && !editMode) show(n.id) })
