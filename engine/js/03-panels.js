@@ -28,13 +28,15 @@ function show(id) {
       ${n.pending ? '<span class="state">준비 중</span>' : ''}
       ${n.guess ? '<span class="state">추정</span>' : ''}
       ${n.owner ? `<span class="owner">담당 ${esc(n.owner)}</span>` : ''}
+      ${askButton(n)}
       ${SPEC_TOOLS}
     </header>
     ${SPEC_EDGE}
     ${drillButton(n)}
     <div><h3>${HEADS[0]}</h3><p>${n.what}</p></div>
     <div><h3>${HEADS[1]}</h3><ul>${n.parts.map((p) => `<li>${p}</li>`).join('')}</ul>
-      <h3>${HEADS[2]}</h3><ul>${n.notes.map((p) => `<li>${p}</li>`).join('')}</ul></div>`
+      <h3>${HEADS[2]}</h3><ul>${n.notes.map((p) => `<li>${p}</li>`).join('')}</ul></div>
+    ${impactBlock(n)}`
   store.set('last', id)
 }
 

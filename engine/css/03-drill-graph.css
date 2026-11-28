@@ -62,3 +62,18 @@ button.title-icon:focus-visible { outline: 2px solid var(--s1); outline-offset: 
 .lede-help button:hover, .lede-help button:focus-visible { color: var(--s1); border-color: var(--s1); }
 .lede-pop { position: absolute; left: 0; top: calc(100% + 8px); z-index: 25; width: min(560px, 100%); padding: 10px 14px; border-radius: 10px; background: var(--ink); color: var(--paper); box-shadow: 0 10px 30px var(--shadow); font-size: 14px; font-weight: 500; line-height: 1.6; letter-spacing: 0; opacity: 0; visibility: hidden; transition: opacity 0.15s; }
 .lede-help:hover .lede-pop, .lede-help:focus-within .lede-pop { opacity: 1; visibility: visible; }
+/* 영향 범위: 고른 파일을 건너서 불러 쓰는 파일(옅은 주황 점선) */
+#map.trace .flow.thin.in-far { opacity: 0.75; stroke: var(--s2); stroke-width: 1.6; stroke-dasharray: 4 3; marker-end: url(#a0i); }
+#map.trace .node.file.far { opacity: 0.85; }
+#map.trace .node.file.far .card.pill { stroke: var(--s2); stroke-dasharray: 4 3; }
+.spec .impact { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 10px; }
+.spec .impact p { margin: 4px 0; }
+.spec .imp-list { font-size: 13px; line-height: 1.9; }
+.imp-d, .imp-f { display: inline-block; font-size: 11px; font-weight: 800; padding: 0 8px; border-radius: 999px; margin-right: 4px; color: var(--s2); background: var(--tint-orange); }
+.imp-f { background: transparent; border: 1px dashed var(--s2); }
+/* 기준일 나이, AI에게 물어볼 글 복사 */
+.meta .age { display: block; font-weight: 700; color: var(--s5); }
+.meta .age.old { color: var(--warn-ink); }
+.spec .ask-ai { all: unset; cursor: pointer; font-size: 12px; font-weight: 800; color: var(--s1); background: var(--tint-blue); padding: 4px 12px; border-radius: 999px; }
+.spec .ask-ai:hover { filter: brightness(0.96); }
+.spec .ask-ai:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }

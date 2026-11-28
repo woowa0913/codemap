@@ -20,6 +20,7 @@ try {
     for (const p of r.problems) console.error(`  - ${p}`)
     process.exit(1)
   }
+  for (const w of r.warnings ?? []) console.warn(`  알림: ${w}`)
   console.log(`만들었어요: ${r.outPath} (${Math.round(r.bytes / 1024)}KB${r.levels > 1 ? `, 단계 ${r.levels}개` : ''})`)
 } catch (error) {
   console.error('[build] 만들지 못했어요:', error instanceof Error ? error.message : error)

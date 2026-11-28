@@ -14,10 +14,24 @@ function drawFile(n, ni) {
   g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); show(n.id); traceFile(n.id) } })
 }
 
-// 한 파일을 고르면: 그 파일이 불러 쓰는 선은 파랑(.out), 그 파일을 불러 쓰는 선은 주황(.in), 나머지는 흐리게
+// 영향 범위: 이 파일을 고치면 영향 받을 수 있는 파일 = 이 파일을 불러 쓰는 파일, 그 파일을 불러 쓰는 파일 … (거꾸로 끝까지)
+// 고리(A→B→A)가 있어도 한 번 본 파일은 다시 보지 않으니 멈춘다.
+function impactOf(id) {
+  const direct = new Set(EDGES.filter((e) => e.to === id && e.from !== id).map((e) => e.from))
+  const all = new Set(direct)
+  const queue = [...direct]
+  while (queue.length) {
+    const cur = queue.shift()
+    for (const e of EDGES) if (e.to === cur && e.from !== id && !all.has(e.from)) { all.add(e.from); queue.push(e.from) }
+  }
+  return { direct, far: new Set([...all].filter((x) => !direct.has(x))), all }
+}
+
+// 한 파일을 고르면: 불러 쓰는 선은 파랑(.out), 나를 불러 쓰는 선은 주황(.in), 그 위로 이어지는 영향 범위는 옅은 주황 점선(.in-far)
 function traceFile(id) {
   svg.classList.toggle('trace', Boolean(id))
-  for (const g of Object.values(nodeEls)) g.classList.remove('near', 'self')
+  for (const g of Object.values(nodeEls)) g.classList.remove('near', 'self', 'far')
+  const hit = id ? impactOf(id) : { all: new Set(), far: new Set() }
   EDGES.forEach((e, i) => {
     const line = edgeEls[i]?.[0]
     if (!line) return
@@ -25,10 +39,22 @@ function traceFile(id) {
     const inn = id && e.to === id
     line.classList.toggle('out', Boolean(out))
     line.classList.toggle('in', Boolean(inn))
+    line.classList.toggle('in-far', Boolean(id && !inn && hit.all.has(e.from) && hit.all.has(e.to)))
     if (out) nodeEls[e.to]?.classList.add('near')
     if (inn) nodeEls[e.from]?.classList.add('near')
   })
+  for (const f of hit.far) nodeEls[f]?.classList.add('far')
   if (id) nodeEls[id]?.classList.add('self')
+}
+
+// 설명 카드 아래 "영향 범위" 한 줄 (파일 그래프만)
+function impactBlock(n) {
+  if (DATA.kind !== 'graph' || !n.file) return ''
+  const { direct, far } = impactOf(n.id)
+  if (!direct.size) return '<div class="impact"><h3>영향 범위</h3><p>이 파일을 불러 쓰는 파일이 없어요. 고쳐도 이 폴더 안 다른 파일에는 바로 번지지 않아요.</p></div>'
+  const names = (set) => [...set].slice(0, 12).map((x) => `<code>${esc(byId[x]?.title ?? x)}</code>`).join(' ') + (set.size > 12 ? ' …' : '')
+  return `<div class="impact"><h3>영향 범위</h3><p>이 파일을 고치면 <b>${direct.size + far.size}개</b> 파일이 영향을 받을 수 있어요 (직접 ${direct.size} · 건너서 ${far.size}).</p>
+    <p class="imp-list"><span class="imp-d">직접</span> ${names(direct)}</p>${far.size ? `<p class="imp-list"><span class="imp-f">건너서</span> ${names(far)}</p>` : ''}</div>`
 }
 
 if (DATA.kind === 'graph') {

@@ -5,7 +5,7 @@
  "lede": "코드지도 폴더의 엔진이 스킬로 설치되고, Claude가 다른 프로젝트를 읽어 지도 데이터를 쓰고, HTML 한 장으로 빌드·검사된 뒤 브라우저에서 돌아가기까지. 칸을 누르면 아래에 설명이 나옵니다.",
  "meta": [
   "기준 <b>2026-11-28</b> · github.com/woowa0913/codemap",
-  "코드지도/ · 엔진 JS 18개 · 눌러서 들어가기 2곳"
+  "코드지도/ · 엔진 JS 19개 · 눌러서 들어가기 2곳"
  ],
  "badge": "예시: 이 저장소 자신",
  "hint": "실선은 파일과 코드가 가는 길, 점선은 읽기·검사·저장처럼 정보만 오가는 길입니다. 선이 흐르는 쪽이 가는 방향입니다. 오른쪽 위 − + 와 막대로 크기를 바꾸고, 폰에서는 두 손가락으로 벌리거나 오므려도 됩니다.",
@@ -156,18 +156,18 @@
    "icon": "build",
    "tint": "violet",
    "lane": 0,
-   "title": "엔진 JS 18개",
+   "title": "엔진 JS 19개",
    "lines": [
     "그리기·설명·들어가기",
     "표시 도구·편집·저장"
    ],
-   "mono": "engine/js/01~18",
+   "mono": "engine/js/01~19",
    "what": "지도를 그리고 움직이게 하는 코드입니다. 빌드가 번호 순서대로 이어 붙여 한 덩어리로 만들기 때문에 파일끼리 import 없이 같은 이름을 같이 씁니다.",
    "parts": [
     "<code>01-core</code> 데이터·단계 고르기 · <code>02-draw</code> SVG 그리기 · <code>03-panels</code> 설명·보기 방식 · <code>04-zoom</code> 확대",
     "<code>05~10-anno-*</code> 표시 도구",
     "<code>11-export</code> PNG·PDF · <code>12~14-edit-*</code> 코드지도 편집 · <code>15-boot</code> 시작",
-    "<code>16-dock</code> 설명 위치 · <code>17-graph</code> 파일 알약 · <code>18-drill</code> 들어가기"
+    "<code>16-dock</code> 설명 위치 · <code>17-graph</code> 파일 알약 · <code>18-drill</code> 들어가기 · <code>19-trust</code> 기준일 나이·AI에게 물어볼 글 복사"
    ],
    "notes": [
     "파란 동그라미를 누르면 엔진 안을 하는 일별로 그린 상세도로 들어갑니다.",
@@ -318,7 +318,7 @@
    "parts": [
     "<code>validateMap</code>: 없는 칸·아이콘·단계 번호 등을 한국어로 알려 줌",
     "<code>collectLevels</code>: 칸의 <code>drill</code>을 따라가며 상세도·파일 그래프를 모두 모음",
-    "<code>readEngine</code>: js 18개를 번호 순서로 잇고 전체를 한 번 감쌈",
+    "<code>readEngine</code>: js 19개를 번호 순서로 잇고 전체를 한 번 감쌈",
     "<code>graph.mjs</code>: 코드에서 파일 그래프 지도를 자동으로 뽑음"
    ],
    "notes": [
