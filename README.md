@@ -14,6 +14,19 @@
 
 위 그림은 이 저장소 자신을 그린 예시(`examples/codemap-self.html`)입니다.
 
+바로 열어 보기: **https://woowa0913.github.io/codemap/** (설치 없이 브라우저에서)
+
+### 새로 들어간 것 (2026-11-28)
+
+![새 기능 시연: 며칠 전 기준 → AI에게 물어볼 글 복사 → 파일 그래프 영향 범위](docs/images/demo-update.gif)
+
+- **며칠 전 기준**: 지도 오른쪽 위에 "오늘 기준 / 3일 전 기준". 지도가 얼마나 낡았는지 바로 보임
+- **영향 범위**: 파일 그래프에서 파일을 고르면 "이 파일을 고치면 N개 파일이 영향을 받을 수 있어요" + 건너서 닿는 파일까지 점선
+- **AI에게 물어볼 글 복사**: 칸 설명·관련 파일·영향 범위를 질문 글로 묶어 복사 → ChatGPT·Claude·Gemini에 붙여 넣기
+- **`graph.mjs --since main`**: 그 브랜치 이후 바뀐 파일에 주황 점. 파일마다 마지막 수정일
+
+고화질 영상: [docs/images/demo-update.mp4](docs/images/demo-update.mp4)
+
 ## 열기
 
 `examples/codemap-self.html`(이 저장소 자신을 그린 코드지도)을 더블클릭하면 브라우저에서 열립니다. 설치도 서버도 필요 없습니다.

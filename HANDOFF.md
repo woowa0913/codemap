@@ -182,6 +182,7 @@ JSON·PNG 다운로드, 390px 가로 밀림 없음, 겹침 검사 `[]`, 오류 0
 - 공유 전 정리(사용자 승인): 예시 JSON의 아이 실명 경로 → 가명(haneul·bada·sori·byeol), 배포 주소·저장소 이름 가림, MIT `LICENSE`(저작권자 "Codemap contributors" — 원하면 이름 바꾸기), `proposals/`는 `.gitignore`로 제외(파일은 그대로), 문서·코드의 다른 앱 이름 삭제.
 - 2026-11-28: GitHub 공개 저장소 woowa0913/codemap. 라이선스를 Apache-2.0 + `NOTICE`(출처 남기기)로 바꿈, 저작권자 woowa0913. 지도 HTML 맨 아래에 "코드지도로 만듦" 링크(`.credit`). 커밋 메일은 GitHub noreply(이 저장소 설정만).
 - 2026-11-28: 예시를 호호 놀이터 → 코드지도 자신(`examples/codemap-self.json` + `codemap-engine.json` + `codemap-tools-files.json`)으로 바꿈. 테스트 기준 지도도 이것. README 맨 위에 시연 GIF·사진(`docs/images/`, Playwright로 장면을 찍어 ffmpeg로 묶음).
+- 2026-11-28 (링크드인 후속편용): 19-trust.js(기준일 나이 "N일 전 기준", 칸별 "AI에게 물어볼 글 복사"), 17-graph 영향 범위(impactOf, 거꾸로 BFS), graph.mjs 파일별 마지막 수정일·git 없으면 파일 시각·`--since <ref>`, 지도 `basis` 필드(없으면 빌드 알림). README에 Codex·Antigravity 설치 안내, 새 기능 GIF(`docs/images/demo-update.*`). GitHub Pages: 저장소 맨 위 `index.html`이 예시로 넘김, `.nojekyll`.
 - 화면: 그림 상자는 가로만 스크롤(세로 휠이 페이지로 감), 단계 꼬리표 줄 오른쪽 끝에 보기 방식·톱니바퀴, 지도 설명(lede)은 제목 옆 ? 풍선.
 - 이름 통일: 결과물은 항상 "코드지도"(제목 "OO 코드지도", 편집 버튼 "코드지도 편집"). 장소 이름은 누가 열어도 맞게 "개발 컴퓨터"·"사용자 기기"(지도는 보는 사람 기기를 알아내지 않음 — 그릴 때 이름이 박힘). 호호 예시 "아이 폰"은 세로로 "아이폰"처럼 읽혀 "사용자 기기"로 바꿈.
 - 호호 예시에도 들어가기 2곳: 프로젝트 폴더 → `examples/hoho-src-files.json`, 서버 함수 → `examples/hoho-server-files.json` (아이들게임 커밋 4b6e000에서 graph.mjs로 뽑음, 실명 없음 확인). 넓은 그래프는 열 간격 40px·바깥 칸을 아래 왼쪽으로, 입구 파일은 테스트 파일보다 실제 파일 우선.
