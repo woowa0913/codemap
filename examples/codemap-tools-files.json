@@ -5,12 +5,12 @@
  "crumb": "도구 파일",
  "lede": "이 폴더 안의 파일이 서로 어떻게 불러 쓰는지 코드에서 자동으로 뽑은 그림입니다. 파일에 마우스를 올리거나 눌러 보세요.",
  "meta": [
-  "기준 <b>2026-11-28</b> · 커밋 <b>388c3f5</b>",
+  "기준 <b>2026-11-29</b> · 커밋 <b>ef9cc3a</b>",
   "파일 <b>13</b>개 · 연결 <b>14</b>개"
  ],
  "basis": {
-  "date": "2026-11-28",
-  "commit": "388c3f5"
+  "date": "2026-11-29",
+  "commit": "ef9cc3a"
  },
  "hint": "파란 선 = 고른 파일이 불러 쓰는 것 · 주황 선 = 고른 파일을 불러 쓰는 것 · 빨간 선 = 서로 불러 씀 · 주황 점 = 커밋 안 한 변경 · 코드에서 자동으로 뽑음(동적 불러오기는 빠질 수 있음)",
  "heads": [
@@ -158,16 +158,16 @@
   {
    "id": "f4",
    "file": true,
-   "x": 929,
+   "x": 936,
    "y": 277,
-   "w": 159,
+   "w": 145,
    "h": 30,
    "lane": 2,
    "icon": "folder",
    "tint": "green",
    "title": "build-lib.mjs",
    "lines": [],
-   "what": "<code>lib/build-lib.mjs</code> · 105줄 · 마지막 수정 2026-11-28",
+   "what": "<code>lib/build-lib.mjs</code> · 105줄 · 마지막 수정 2026-11-29",
    "parts": [
     "나를 씀 ← <code>bundle.mjs</code>",
     "나를 씀 ← <code>build.test.mjs</code>",
@@ -175,11 +175,8 @@
     "나를 씀 ← <code>trust.test.mjs</code>"
    ],
    "notes": [
-    "마지막 커밋 뒤에 고친 파일이 있어요 (아직 커밋 안 함).",
     "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
    ],
-   "changed": true,
-   "changeNote": "아직 커밋 안 한 변경",
    "review": [
     {
      "type": "risk",
@@ -263,16 +260,16 @@
   {
    "id": "f8",
    "file": true,
-   "x": 557,
+   "x": 564,
    "y": 256,
-   "w": 141,
+   "w": 127,
    "h": 30,
    "lane": 2,
    "icon": "folder",
    "tint": "green",
    "title": "graph-map.mjs",
    "lines": [],
-   "what": "<code>lib/graph-map.mjs</code> · 145줄 · 마지막 수정 2026-11-28",
+   "what": "<code>lib/graph-map.mjs</code> · 145줄 · 마지막 수정 2026-11-29",
    "parts": [
     "불러 씀 → <code>graph-layout.mjs</code>",
     "나를 씀 ← <code>graph.mjs</code>",
@@ -280,11 +277,8 @@
     "나를 씀 ← <code>trust.test.mjs</code>"
    ],
    "notes": [
-    "마지막 커밋 뒤에 고친 파일이 있어요 (아직 커밋 안 함).",
     "코드에서 자동으로 뽑은 정보예요. 코드로 만든 경로의 동적 불러오기는 빠질 수 있어요."
-   ],
-   "changed": true,
-   "changeNote": "아직 커밋 안 한 변경"
+   ]
   },
   {
    "id": "f9",
@@ -365,7 +359,7 @@
    "tint": "blue",
    "title": "trust.test.mjs",
    "lines": [],
-   "what": "<code>tests/trust.test.mjs</code> · 57줄 · 마지막 수정 2026-11-28",
+   "what": "<code>tests/trust.test.mjs</code> · 85줄 · 마지막 수정 2026-11-29",
    "parts": [
     "불러 씀 → <code>build-lib.mjs</code>",
     "불러 씀 → <code>bundle.mjs</code>",
@@ -393,35 +387,35 @@
    "to": "f6"
   },
   {
-   "d": "M288 113 C422.5 113 422.5 271 555 271",
+   "d": "M288 113 C426 113 426 271 562 271",
    "step": 1,
    "thin": true,
    "from": "f3",
    "to": "f8"
   },
   {
-   "d": "M679 313 C804 313 804 292 927 292",
+   "d": "M679 313 C807.5 313 807.5 292 934 292",
    "step": 1,
    "thin": true,
    "from": "f5",
    "to": "f4"
   },
   {
-   "d": "M698 271 C811.5 271 811.5 250 923 250",
+   "d": "M691 271 C808 271 808 250 923 250",
    "step": 1,
    "thin": true,
    "from": "f8",
    "to": "f7"
   },
   {
-   "d": "M307 471 C618 471 618 292 927 292",
+   "d": "M307 471 C621.5 471 621.5 292 934 292",
    "step": 1,
    "thin": true,
    "from": "f10",
    "to": "f4"
   },
   {
-   "d": "M329 429 C629 429 629 292 927 292",
+   "d": "M329 429 C632.5 429 632.5 292 934 292",
    "step": 1,
    "thin": true,
    "from": "f11",
@@ -449,14 +443,14 @@
    "to": "f7"
   },
   {
-   "d": "M329 429 C443 429 443 271 555 271",
+   "d": "M329 429 C446.5 429 446.5 271 562 271",
    "step": 1,
    "thin": true,
    "from": "f11",
    "to": "f8"
   },
   {
-   "d": "M307 513 C618 513 618 292 927 292",
+   "d": "M307 513 C621.5 513 621.5 292 934 292",
    "step": 1,
    "thin": true,
    "from": "f12",
@@ -470,7 +464,7 @@
    "to": "f5"
   },
   {
-   "d": "M307 513 C432 513 432 271 555 271",
+   "d": "M307 513 C435.5 513 435.5 271 562 271",
    "step": 1,
    "thin": true,
    "from": "f12",
