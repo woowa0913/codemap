@@ -33,12 +33,15 @@ const plain = (html) => { const t = document.createElement('div'); t.innerHTML =
 const pathsIn = (htmls) => [...new Set(htmls.flatMap((h) => [...h.matchAll(/<code>([^<]+)<\/code>/g)].map((m) => plain(m[1]))))]
   .filter((p) => /^[\w.@~\/*-]+$/.test(p) && (p.includes('/') || /\.\w{1,5}$/.test(p)))
 
+// 줄 이름이 이미 괄호로 싸여 있으면((바로 안)) 다시 싸지 않는다
+const laneTag = (name) => (!name ? '' : /^\(.*\)$/.test(name) ? ` ${name}` : `(${name})`)
+
 function askPrompt(n) {
   const date = basisDate()
   const basis = date ? `${date}${DATA.basis?.commit ? ` · 커밋 ${DATA.basis.commit}` : ''}` : '모름'
   const list = (xs) => xs.map((x) => `- ${plain(x)}`).join('\n')
   const out = [
-    `코드지도 "${DATA.title}"에서 "${n.title}"(${LANES[n.lane]?.name ?? ''}) 부분을 이해하고 싶어요.`,
+    `코드지도 "${DATA.title}"에서 "${n.title}"${laneTag(LANES[n.lane]?.name)} 부분을 이해하고 싶어요.`,
     `지도 기준: ${basis} (지금 코드와 다를 수 있어요)`, '',
     `[${HEADS[0]}]`, plain(n.what), '', `[${HEADS[1]}]`, list(n.parts), '', `[${HEADS[2]}]`, list(n.notes),
   ]
