@@ -11,6 +11,7 @@
     "build": "node build.mjs examples/codemap-self.json",
     "test": "node --test tests/*.test.mjs",
     "check": "node check.mjs examples/codemap-self.html",
-    "pack-skill": "node scripts/pack-skill.mjs"
+    "pack-skill": "node scripts/pack-skill.mjs",
+    "test:labels": "node --test tests/label-edge-cases/*.test.mjs"
   }
 }
